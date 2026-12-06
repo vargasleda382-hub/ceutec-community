@@ -199,8 +199,16 @@ body.en-linea .solo-local { display: none !important; }
 .colores button.activo { box-shadow: 0 0 0 2px var(--rojo); transform: scale(1.12); }
 
 /* Mapa de la red */
-.estadisticas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
-@media (max-width: 576px) { .estadisticas { grid-template-columns: repeat(2, 1fr); } }
+.estadisticas { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 12px; }
+@media (max-width: 576px) { .estadisticas { grid-template-columns: repeat(3, 1fr); } }
+/* Grupos: componentes conexas del grafo */
+.grupos-red { display: grid; gap: 8px; }
+.grupo-red { display: flex; align-items: center; gap: 12px; border: 1px solid var(--borde); border-left: 5px solid var(--color-grupo); border-radius: 12px; padding: 10px 12px; cursor: pointer; transition: background .15s, box-shadow .15s; }
+.grupo-red:hover { background: #fafafa; }
+.grupo-red.elegido { box-shadow: 0 0 0 2px var(--color-grupo); background: #fff; }
+.grupo-red .caras { display: flex; flex-shrink: 0; }
+.grupo-red .caras > * { margin-left: -8px; border: 2px solid #fff; border-radius: 50%; }
+.grupo-red .caras > *:first-child { margin-left: 0; }
 .stat { border: 1px solid var(--borde); border-radius: 12px; padding: 10px; text-align: center; }
 .stat strong { display: block; font-size: 1.35rem; color: var(--rojo); line-height: 1.1; }
 .stat span { font-size: .75rem; color: #737373; }
@@ -488,8 +496,12 @@ main > section:not(.d-none) { animation: aparecer .3s ease-out; }
 <span><i class="punto" style="border-color: #f08a96;"></i>Amigos (se siguen)</span>
 <span><i class="punto" style="border-color: #262626;"></i>Sigues</span>
 <span><i class="punto" style="border-color: #9a9a9a; border-style: dashed;"></i>Te sigue</span>
+<span><i class="punto" style="border-color: transparent; background: rgba(13, 110, 253, .25);"></i>Grupo (color de fondo)</span>
 </div>
 <div id="redDetalle" class="mt-3"></div>
+<h6 class="fw-bold mt-4 mb-1">Grupos</h6>
+<p class="small text-muted mb-2">Estudiantes que están conectados entre sí, directamente o a través de otros (componentes conexas del grafo, calculadas con búsqueda en anchura). Toca un grupo para resaltarlo en el mapa.</p>
+<div id="redGrupos" class="grupos-red"></div>
 </div>
 </section>
 
@@ -507,7 +519,9 @@ main > section:not(.d-none) { animation: aparecer .3s ease-out; }
 <li class="list-group-item"><strong>Ruta de conexión:</strong> búsqueda en anchura (BFS) sobre los adyacentes de <code>sigue:x</code> y <code>seguidor:x</code>; se muestra en el perfil ("Conexión: alfred → maria → ...").</li>
 <li class="list-group-item"><strong>Grados de separación:</strong> la cantidad de pasos de esa ruta BFS ("A 2 pasos de ti"), en cada perfil.</li>
 <li class="list-group-item"><strong>Mapa de la red ("Mi red"):</strong> dibuja cada vértice como un círculo y cada arista (adyacentes de <code>sigue:x</code>) como una flecha; amigos = los dos <code>esAdyacente</code>. Al tocar a alguien resalta la ruta más corta.</li>
-<li class="list-group-item"><strong>Sugerencias:</strong> personas sin conexión conmigo a las que siguen personas que yo sigo.</li>
+<li class="list-group-item"><strong>Sugerencias (amigos en común):</strong> personas sin conexión directa conmigo a las que siguen personas que yo sigo (<code>esAdyacente</code>).</li>
+<li class="list-group-item"><strong>Amigos:</strong> los que se siguen mutuamente (<code>esAdyacente</code> en los dos sentidos); se listan en el perfil.</li>
+<li class="list-group-item"><strong>Grupos:</strong> componentes conexas del grafo. Desde cada estudiante sin grupo se hace una búsqueda en anchura (BFS) por los adyacentes de <code>sigue:x</code> y <code>seguidor:x</code>; todos los que se alcanzan forman un grupo. Se ven en "Mi red".</li>
 <li class="list-group-item"><strong>Eliminar estudiante:</strong> <code>borrarVertice</code> de sus dos vértices.</li>
 <li class="list-group-item"><strong>imprimirGrafo():</strong> está en el menú y escribe en la consola (F12).</li>
 </ul>
@@ -543,10 +557,10 @@ main > section:not(.d-none) { animation: aparecer .3s ease-out; }
 </div>
 </div>
 
-<script src="grafo.js?v=20261206c" charset="utf-8"></script>
+<script src="grafo.js?v=20261206d" charset="utf-8"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=20261206c" charset="utf-8"></script>
-<script src="nube.js?v=20261206c" charset="utf-8"></script>
+<script src="config.js?v=20261206d" charset="utf-8"></script>
+<script src="nube.js?v=20261206d" charset="utf-8"></script>
 <script>
 // La clase Grafo NO es dirigida (union crea la arista en los dos sentidos) y no se modificó.
 // Para representar "ana sigue a luis" (que sí tiene dirección) cada estudiante tiene DOS vértices:
@@ -2826,6 +2840,82 @@ function svg(etiqueta, atributos, padre) {
     return e;
 }
 
+// ---------- Grupos: componentes conexas del grafo ----------
+// Desde cada estudiante que todavía no tiene grupo se hace una búsqueda en anchura (BFS) por los
+// adyacentes de "sigue:x" y "seguidor:x" (sin importar la dirección): todos los que se alcanzan
+// forman un grupo. Solo se usan conexiones que yo puedo ver (las cuentas privadas no se revelan).
+const COLORES_GRUPO = ["#0d6efd", "#198754", "#fd7e14", "#6f42c1", "#20c997", "#d63384", "#0dcaf0", "#b8860b"];
+let redGrupo = -1;   // grupo resaltado en el mapa (-1 = ninguno)
+
+function gruposRed() {
+    const visto = {};
+    const grupos = [];
+    Object.keys(estudiantes).sort().forEach(function (inicio) {
+        if (visto[inicio]) {
+            return;
+        }
+        visto[inicio] = true;
+        const miembros = [];
+        const cola = [inicio];
+        while (cola.length > 0) {
+            const x = cola.shift();
+            miembros.push(x);
+            siguiendoDe(x).concat(seguidoresDe(x)).forEach(function (y) {
+                if (visto[y] || (!puedeVer(activo, x) && !puedeVer(activo, y))) {
+                    return;
+                }
+                visto[y] = true;
+                cola.push(y);
+            });
+        }
+        grupos.push(miembros);
+    });
+    // Solo cuentan como grupo los de 2 o más; primero el mío, después los más grandes
+    return grupos.filter(function (g) { return g.length >= 2; }).sort(function (a, b) {
+        const mioA = a.indexOf(activo) !== -1 ? 1 : 0;
+        const mioB = b.indexOf(activo) !== -1 ? 1 : 0;
+        return mioB - mioA || b.length - a.length;
+    });
+}
+
+function colorGrupo(i) {
+    return COLORES_GRUPO[i % COLORES_GRUPO.length];
+}
+
+function dibujarGruposRed(grupos) {
+    const caja = document.getElementById("redGrupos");
+    caja.innerHTML = "";
+    if (grupos.length === 0) {
+        caja.appendChild(el("p", "small text-muted mb-0", "Todavía no hay grupos: aparecen cuando los estudiantes empiezan a seguirse."));
+        return;
+    }
+    const sinGrupo = Object.keys(estudiantes).length - grupos.reduce(function (t, g) { return t + g.length; }, 0);
+    grupos.forEach(function (g, i) {
+        const fila = el("div", "grupo-red" + (redGrupo === i ? " elegido" : ""));
+        fila.style.setProperty("--color-grupo", colorGrupo(i));
+        const caras = el("div", "caras");
+        g.slice(0, 4).forEach(function (u) { caras.appendChild(crearAvatar(u, 32, false)); });
+        fila.appendChild(caras);
+        const info = el("div", "flex-grow-1 dato");
+        const titulo = el("div", "fw-semibold", "Grupo " + (i + 1) + " · " + g.length + " estudiantes");
+        if (g.indexOf(activo) !== -1) {
+            titulo.appendChild(el("span", "badge bg-danger ms-2", "Tu grupo"));
+        }
+        info.appendChild(titulo);
+        info.appendChild(el("div", "small text-muted", g.map(function (u) { return u === activo ? "Tú" : u; }).join(", ")));
+        fila.appendChild(info);
+        fila.onclick = function () {
+            redGrupo = redGrupo === i ? -1 : i;
+            redSeleccion = "";
+            dibujarRed(true);
+        };
+        caja.appendChild(fila);
+    });
+    if (sinGrupo > 0) {
+        caja.appendChild(el("p", "small text-muted mb-0", sinGrupo + (sinGrupo === 1 ? " estudiante todavía no está" : " estudiantes todavía no están") + " en ningún grupo."));
+    }
+}
+
 function relacionCon(u) {
     if (u === activo) return "yo";
     const sigo = loSigue(activo, u);
@@ -2859,7 +2949,7 @@ function aristasRed() {
     return Object.keys(pares).map(function (k) { return pares[k]; });
 }
 
-function dibujarEstadisticas(aristas) {
+function dibujarEstadisticas(aristas, grupos) {
     const caja = document.getElementById("redEstadisticas");
     caja.innerHTML = "";
     const otros = Object.keys(estudiantes).filter(function (u) { return u !== activo; });
@@ -2867,6 +2957,7 @@ function dibujarEstadisticas(aristas) {
         [Object.keys(estudiantes).length, "Estudiantes"],
         [aristas.reduce(function (t, e) { return t + (e.ab ? 1 : 0) + (e.ba ? 1 : 0); }, 0), "Conexiones"],
         [otros.filter(function (u) { return relacionCon(u) === "amigos"; }).length, "Amigos"],
+        [grupos.length, "Grupos"],
         [otros.filter(function (u) { return rutaConexion(activo, u).length > 0; }).length, "A tu alcance"]
     ];
     datos.forEach(function (d) {
@@ -2892,7 +2983,16 @@ function dibujarRed(soloSeleccion) {
     if (redSeleccion !== "" && estudiantes[redSeleccion] === undefined) {
         redSeleccion = "";
     }
-    dibujarEstadisticas(aristas);
+    const conexos = gruposRed();
+    if (redGrupo >= conexos.length) {
+        redGrupo = -1;
+    }
+    const grupoDe = {};
+    conexos.forEach(function (g, i) { g.forEach(function (u) { grupoDe[u] = i; }); });
+    // Con un grupo elegido, lo que no es de ese grupo se ve tenue
+    const tenue = function (u) { return redGrupo !== -1 && grupoDe[u] !== redGrupo; };
+    dibujarEstadisticas(aristas, conexos);
+    dibujarGruposRed(conexos);
 
     let primeraVez = false;
     nodos.forEach(function (u, i) {
@@ -2928,7 +3028,7 @@ function dibujarRed(soloSeleccion) {
             class: "arista",
             stroke: roja ? "#dc3545" : mia ? "#8e8e8e" : "#cfcfcf",
             "stroke-width": roja ? 3 : mia ? 1.8 : 1.3,
-            opacity: redSeleccion !== "" && !roja ? 0.35 : 1
+            opacity: (redSeleccion !== "" && !roja) || tenue(e.a) ? 0.2 : 1
         }, capaAristas);
         if (e.ab) linea.setAttribute("marker-end", "url(#" + (roja ? "flechaRoja" : "flecha") + ")");
         if (e.ba) linea.setAttribute("marker-start", "url(#" + (roja ? "flechaRoja" : "flecha") + ")");
@@ -2939,7 +3039,11 @@ function dibujarRed(soloSeleccion) {
     nodos.forEach(function (u, i) {
         const est = estudiantes[u];
         const estilo = ESTILO_NODO[relacionCon(u)];
-        const g = svg("g", { class: "nodo", opacity: redSeleccion !== "" && ruta.indexOf(u) === -1 && u !== redSeleccion ? 0.45 : 1 }, capaNodos);
+        const g = svg("g", { class: "nodo", opacity: (redSeleccion !== "" && ruta.indexOf(u) === -1 && u !== redSeleccion) || tenue(u) ? 0.3 : 1 }, capaNodos);
+        // Fondo de color = su grupo
+        if (grupoDe[u] !== undefined) {
+            svg("circle", { r: R + 9, fill: colorGrupo(grupoDe[u]), opacity: redGrupo === grupoDe[u] ? 0.35 : 0.18 }, g);
+        }
         let relleno = est.color || COLORES[0];
         if (est.foto) {
             const patron = svg("pattern", { id: "foto" + i, width: 1, height: 1, patternContentUnits: "objectBoundingBox" }, defs);
@@ -2967,6 +3071,7 @@ function dibujarRed(soloSeleccion) {
                 return;
             }
             redSeleccion = u;
+            redGrupo = -1;
             dibujarRed(true);
         });
         grupos[u] = g;
