@@ -10,21 +10,29 @@ con la clase `Grafo` de `grafo.js`.
 |---|---|
 | `index.html` | La aplicación (pantallas, estilos y lógica) |
 | `grafo.js` | La clase `Grafo` (no se modifica) |
-| `nube.js` | Conexión con Supabase: guarda y sincroniza los datos en línea |
-| `config.js` | Dirección y clave pública (anon key) del proyecto de Supabase |
-| `supabase.sql` | Tablas y reglas de seguridad de la base de datos |
+| `nube.js` | Modo en línea: manda y recibe los datos del servidor |
+| `servidor.js` | Servidor Node.js (Railway): cuentas, datos, fotos/videos y avisos en vivo |
+| `config.js` | Vacío = modo local; el servidor lo reemplaza para activar el modo en línea |
 | `sw.js`, `manifest.json` | Notificaciones e instalación como app en el teléfono |
-| `servidor.ps1`, `abrir.bat` | Servidor local para probar en la computadora |
+| `servidor.ps1`, `abrir.bat` | Servidor local sencillo para probar en la computadora (modo local) |
 
 ## Modos
 
-- **Local** (`config.js` vacío): todo se guarda en el navegador. Sirve para probar y presentar.
-- **En línea** (`config.js` con los datos de Supabase): las cuentas, publicaciones, seguidores y
-  chats se ven en cualquier teléfono, tablet o computadora.
+- **Local** (abrir con `abrir.bat`): todo se guarda en el navegador.
+- **En línea** (`node servidor.js` o Railway): cuentas, publicaciones, seguidores y chats se ven
+  en cualquier teléfono, tablet o computadora.
 
-## Poner en línea
+## Probar el servidor en la computadora
 
-1. Crear un proyecto en [supabase.com](https://supabase.com).
-2. En **SQL Editor**, pegar todo `supabase.sql` y ejecutarlo (**Run**).
-3. En **Authentication → URL Configuration**, poner la dirección pública de la app como **Site URL**.
-4. Copiar **Project URL** y la clave **anon public** en `config.js`.
+```
+node servidor.js
+```
+
+y abrir http://localhost:3000. Los datos quedan en la carpeta `datos/`.
+
+## Railway
+
+1. **New Project → Deploy from GitHub repo →** este repositorio (arranca solo con `npm start`).
+2. En el servicio: **Settings → Networking → Generate Domain** (la dirección pública).
+3. Clic derecho en el servicio → **Attach Volume**, ruta **`/data`** (ahí se guardan cuentas,
+   fotos y chats; sin volumen se borran en cada actualización).

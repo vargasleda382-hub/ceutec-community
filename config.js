@@ -1,10 +1,6 @@
-// Conexión con Supabase (la base de datos en línea).
-// Si url y anonKey están vacíos, la app funciona solo en este navegador, como antes.
-// Pegue aquí los datos de Supabase → Project Settings → API:
-//   url     = "Project URL"        (https://xxxxx.supabase.co)
-//   anonKey = "anon public" key    (empieza con eyJ...)
-// La anon key es pública por diseño; NUNCA ponga aquí la clave "service_role".
-window.CEUTEC_SUPABASE = {
-    url: "",
-    anonKey: ""
-};
+// Modo de la app.
+// Este archivo vacío deja la app en modo LOCAL (todo se guarda en este navegador).
+// Cuando la app se abre desde el servidor en línea (servidor.js en Railway), el
+// servidor responde su propio config.js con window.CEUTEC_SERVIDOR y la app pasa
+// sola a modo EN LÍNEA: mismos usuarios y chats en todos los aparatos.
+window.CEUTEC_SERVIDOR = window.CEUTEC_SERVIDOR || null;
