@@ -4,35 +4,28 @@ Red social universitaria hecha con HTML, CSS y JavaScript. Las relaciones entre 
 (seguir, dejar de seguir, seguidores, seguidos, mapa de la red, grados de separación) se manejan
 con la clase `Grafo` de `grafo.js`.
 
+**Abrir la app:** https://vargasleda382-hub.github.io/ceutec-community/
+
 ## Archivos
 
 | Archivo | Para qué sirve |
 |---|---|
 | `index.html` | La aplicación (pantallas, estilos y lógica) |
 | `grafo.js` | La clase `Grafo` (no se modifica) |
-| `nube.js` | Modo en línea: manda y recibe los datos del servidor |
-| `servidor.js` | Servidor Node.js (Railway): cuentas, datos, fotos/videos y avisos en vivo |
-| `config.js` | Vacío = modo local; el servidor lo reemplaza para activar el modo en línea |
+| `nube.js` | Modo en línea: manda y recibe los datos de Supabase |
+| `config.js` | Dirección y clave pública del proyecto de Supabase |
+| `supabase.sql` | Tablas, reglas de seguridad y espacio para fotos/videos en Supabase |
 | `sw.js`, `manifest.json` | Notificaciones e instalación como app en el teléfono |
-| `servidor.ps1`, `abrir.bat` | Servidor local sencillo para probar en la computadora (modo local) |
+| `servidor.ps1`, `abrir.bat` | Servidor sencillo para abrir la app en la computadora |
 
-## Modos
+## Cómo funciona en línea
 
-- **Local** (abrir con `abrir.bat`): todo se guarda en el navegador.
-- **En línea** (`node servidor.js` o Railway): cuentas, publicaciones, seguidores y chats se ven
-  en cualquier teléfono, tablet o computadora.
+- La página está publicada gratis en GitHub Pages.
+- Las cuentas (correo y contraseña cifrada), publicaciones, fotos, seguidores y chats se guardan
+  en Supabase (plan gratuito), así que se ven en cualquier teléfono, tablet o computadora,
+  sin depender de ninguna computadora prendida.
+- Los cambios llegan al instante (tiempo real de Supabase).
+- Si el proyecto de Supabase pasa 7 días sin uso, se pausa: se reactiva con un clic en
+  supabase.com y no se pierde nada.
 
-## Probar el servidor en la computadora
-
-```
-node servidor.js
-```
-
-y abrir http://localhost:3000. Los datos quedan en la carpeta `datos/`.
-
-## Railway
-
-1. **New Project → Deploy from GitHub repo →** este repositorio (arranca solo con `npm start`).
-2. En el servicio: **Settings → Networking → Generate Domain** (la dirección pública).
-3. Clic derecho en el servicio → **Attach Volume**, ruta **`/data`** (ahí se guardan cuentas,
-   fotos y chats; sin volumen se borran en cada actualización).
+Para usar la app solo en un navegador (modo local), deja `window.CEUTEC_SUPABASE = null;` en `config.js`.

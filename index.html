@@ -519,6 +519,7 @@ main > section:not(.d-none) { animation: aparecer .3s ease-out; }
 </div>
 
 <script src="grafo.js" charset="utf-8"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script src="config.js" charset="utf-8"></script>
 <script src="nube.js" charset="utf-8"></script>
 <script>
@@ -705,7 +706,7 @@ function borrarBlob(id) {
 // Una sola vez por aparato: borra las cuentas, fotos, videos y chats de las pruebas
 // guardados en este navegador, para estrenar la versión en línea desde cero.
 // (Para volver a limpiar todos los aparatos en el futuro, basta con cambiar esta fecha.)
-const VERSION_DATOS = "2026-12-06-desde-cero";
+const VERSION_DATOS = "2026-12-06-supabase";
 
 function empezarDeCero() {
     if (localStorage.getItem("ceutecVersionDatos") === VERSION_DATOS) {
@@ -1842,7 +1843,7 @@ function mimenu() {
             opcion("trash", "Borrar todo", mireiniciar, "btn-outline-danger");
         }
         lista.appendChild(el("div", "small text-muted px-2 pt-1", EN_LINEA
-            ? "🟢 En línea: los datos se guardan en el servidor y se ven en todos tus aparatos."
+            ? "🟢 En línea: los datos se guardan en Supabase y se ven en todos tus aparatos."
             : "Modo local: los datos se guardan solo en este navegador."));
         lista.appendChild(el("div", "border-top my-1"));
         opcion("box-arrow-right", "Cerrar sesión", function () { cerrarOverlay(); micerrarsesion(); });
@@ -3807,7 +3808,7 @@ if (typeof Grafo === "undefined") {
         mitipo("publicacion");
         prepararArrastre();
         if (EN_LINEA) {
-            // En línea: los datos vienen del servidor (nube.js + servidor.js)
+            // En línea: los datos vienen de Supabase (nube.js)
             document.body.classList.add("en-linea");
             iniciarNube().catch(function (e) {
                 console.error(e);
