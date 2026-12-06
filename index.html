@@ -1,0 +1,3822 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ceutec Community">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icono.png">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link rel="icon" href="icono.png">
+<title>Ceutec Community</title>
+<style>
+:root { --rojo: #dc3545; --borde: #dbdbdb; }
+body { background: #fff; color: #262626; padding-top: 56px; }
+/* Perfil: tarjeta con márgenes para que todo quede ordenado */
+#perfil { background: #fff; border: 1px solid var(--borde); border-radius: 16px; padding: 28px 28px 20px; margin: 4px auto 24px; max-width: 600px; }
+#perfil .perfil-cab { margin-bottom: 28px !important; padding: 0 !important; }
+#perfil .perfil-cab .contadores { margin: 10px 0 12px !important; }
+#perfil .pestanas { margin: 0 -28px; padding: 0 28px; }
+#perfil .grilla, #perfil .estado-vacio { margin-top: 4px; }
+@media (max-width: 575px) {
+    #perfil { padding: 18px 14px 14px; border-radius: 12px; margin-top: 0; }
+    #perfil .pestanas { margin: 0 -14px; padding: 0 14px; }
+}
+/* ---- Teléfono, tablet y computadora ---- */
+* { -webkit-tap-highlight-color: transparent; }
+html { -webkit-text-size-adjust: 100%; }
+button, .nav-item, .accion { touch-action: manipulation; }
+/* En iPhone/iPad un campo con letra menor a 16px hace zoom al tocarlo */
+@media (pointer: coarse) { input, textarea, select, .form-control { font-size: 16px !important; } }
+/* Barra de abajo y cabecera respetan la muesca y la barra de gestos del teléfono */
+.cabecera { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+.inferior { height: calc(52px + env(safe-area-inset-bottom)) !important; padding-bottom: env(safe-area-inset-bottom); }
+@media (max-width: 767px) { .contenido { padding-bottom: calc(70px + env(safe-area-inset-bottom)) !important; } }
+/* Tablet vertical (768–991): menú de íconos y el contenido usa todo el ancho disponible */
+@media (min-width: 768px) and (max-width: 991px) {
+    .principal { max-width: 640px; }
+    .lateral .nav-item { justify-content: center; }
+}
+/* Pantallas grandes: el contenido no se estira de más */
+@media (min-width: 1600px) { .contenido { gap: 64px; } }
+/* Ventanas emergentes: en teléfono ocupan casi toda la pantalla y se pueden desplazar */
+@media (max-width: 575px) { .modal-ig { padding: 8px; } .caja-modal { border-radius: 12px; } }
+@media (hover: none) { .chat-contacto:hover, .nav-item:hover { background: none; } }
+/* Aviso de mensaje nuevo (arriba, se toca para abrir el chat) */
+.aviso-chat { position: fixed; top: calc(64px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 2100; width: min(420px, calc(100vw - 24px));
+    display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid var(--borde); border-radius: 14px; padding: 10px 14px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, .18); cursor: pointer; animation: bajarAviso .3s cubic-bezier(.2, .8, .2, 1); transition: opacity .4s, transform .4s; }
+.aviso-chat .info { flex: 1; min-width: 0; font-size: .9rem; }
+.aviso-chat.saliendo { opacity: 0; transform: translate(-50%, -12px); }
+@keyframes bajarAviso { from { opacity: 0; transform: translate(-50%, -16px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.chat-permiso { display: flex; align-items: center; gap: 12px; margin: 10px 16px 0; padding: 10px 12px; background: #fff0f2; border-radius: 12px; }
+/* Chat, tipo WhatsApp */
+.chat { display: flex; flex-direction: column; height: calc(100dvh - 56px - 48px); max-width: 630px; margin: 0 auto; background: #fff; border: 1px solid var(--borde); border-radius: 16px; overflow: hidden; }
+@media (max-width: 767px) { .chat { height: calc(100dvh - 56px - 52px - env(safe-area-inset-bottom) - 24px); border-radius: 12px; } }
+.chat-enc { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--borde); min-height: 64px; }
+.chat-enc .titulo { font-weight: 700; font-size: 1.1rem; }
+.chat-volver { background: none; border: 0; padding: 4px; font-size: 1.3rem; line-height: 1; color: #262626; }
+.chat-buscar { margin: 10px 16px 4px; position: relative; }
+.chat-buscar i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #8e8e8e; }
+.chat-buscar input { width: 100%; border: 0; background: #efefef; border-radius: 10px; padding: 8px 12px 8px 36px; outline: none; }
+.chat-seccion { font-size: .78rem; font-weight: 700; color: #8e8e8e; text-transform: uppercase; letter-spacing: .04em; padding: 12px 16px 4px; }
+.chat-lista { flex: 1; overflow-y: auto; }
+.chat-contacto { display: flex; align-items: center; gap: 12px; padding: 10px 16px; cursor: pointer; transition: background .15s; }
+.chat-contacto:hover { background: #fafafa; }
+.chat-contacto .info { flex: 1; min-width: 0; }
+.chat-contacto .resumen { color: #8e8e8e; font-size: .85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chat-contacto.no-leido .resumen { color: #262626; font-weight: 600; }
+.chat-contacto .lado { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; font-size: .72rem; color: #8e8e8e; flex-shrink: 0; }
+.chat-num { background: var(--rojo); color: #fff; border-radius: 10px; font-size: .7rem; font-weight: 700; min-width: 20px; padding: 2px 6px; text-align: center; }
+.chat-mensajes { flex: 1; overflow-y: auto; padding: 14px 14px 8px; background: #f4f4f5; display: flex; flex-direction: column; gap: 4px; }
+.burbuja { max-width: 78%; padding: 7px 11px 5px; border-radius: 16px; font-size: .93rem; overflow-wrap: anywhere; white-space: pre-wrap; box-shadow: 0 1px 1px rgba(0, 0, 0, .06); }
+.burbuja.mia { align-self: flex-end; background: var(--rojo); color: #fff; border-bottom-right-radius: 4px; }
+.burbuja.suya { align-self: flex-start; background: #fff; border-bottom-left-radius: 4px; }
+.burbuja.nueva { animation: aparecer .2s ease-out; }
+.burbuja .hora { display: block; text-align: right; font-size: .68rem; opacity: .75; margin-top: 2px; }
+.burbuja .hora i { margin-left: 3px; }
+.burbuja.mia .bi-check2-all { color: #bfe9ff; opacity: 1; }
+.chat-dia { align-self: center; background: #e4e4e7; color: #555; font-size: .72rem; padding: 2px 10px; border-radius: 10px; margin: 8px 0 4px; }
+.chat-escribir { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--borde); background: #fff; }
+.chat-escribir input { flex: 1; min-width: 0; border-radius: 22px; border: 1px solid var(--borde); padding: 9px 16px; outline: none; }
+.chat-escribir input:focus { border-color: var(--rojo); }
+.chat-escribir button { border-radius: 50%; width: 42px; height: 42px; flex-shrink: 0; background: var(--rojo); color: #fff; border: 0; font-size: 1.05rem; }
+.chat-escribir button:disabled { opacity: .45; }
+/* Historias: la barra roja se acorta mientras corre el tiempo de verla */
+.barras-historia { display: flex; gap: 4px; padding: 10px 16px 2px; }
+.barra-h { flex: 1; height: 3px; background: #e9e9e9; border-radius: 3px; overflow: hidden; }
+.barra-h span { display: block; height: 100%; background: var(--rojo); border-radius: 3px; }
+/* Confirmación (dejar de seguir) */
+.confirmar { position: fixed; inset: 0; background: rgba(0, 0, 0, .6); z-index: 1060; display: flex; align-items: center; justify-content: center; padding: 16px; animation: fundido .2s ease-out; }
+.caja-confirmar { background: #fff; border-radius: 14px; width: 100%; max-width: 380px; text-align: center; overflow: hidden; animation: acercar .25s cubic-bezier(.2, .8, .2, 1); }
+.caja-confirmar .cuerpo { padding: 24px 22px 18px; }
+.caja-confirmar .cuerpo .avatar, .caja-confirmar .cuerpo .avatar-img { margin: 0 auto 12px; }
+.caja-confirmar .advertencia { color: var(--rojo); font-size: .88rem; margin: 12px 0 0; }
+.caja-confirmar .botones { display: flex; border-top: 1px solid var(--borde); }
+.caja-confirmar .botones button { flex: 1; background: none; border: 0; padding: 13px; font-weight: 600; }
+.caja-confirmar .botones button + button { border-left: 1px solid var(--borde); }
+.caja-confirmar .botones button:hover { background: #f7f7f7; }
+.dato { overflow-wrap: anywhere; }
+.enlace { cursor: pointer; }
+.form-control:focus, .form-select:focus { border-color: var(--rojo); box-shadow: 0 0 0 .2rem rgba(220, 53, 69, .2); }
+
+/* Cabecera, menú lateral (escritorio) y barra inferior (móvil) */
+.cabecera { position: fixed; top: 0; left: 0; right: 0; height: 56px; z-index: 1030; background: #fff; border-bottom: 1px solid var(--borde); display: flex; align-items: center; gap: 12px; padding: 0 16px; }
+.marca-logo { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.marca-logo img { height: 30px; flex-shrink: 0; }
+.marca-logo span { color: var(--rojo); font-weight: 700; font-size: 1.15rem; white-space: nowrap; }
+@media (max-width: 360px) { .marca-logo img { height: 24px; } .marca-logo span { font-size: .95rem; } }
+
+/* Pantalla de acceso: sin sesión no se ve la navegación */
+body.sin-sesion .lateral, body.sin-sesion .inferior, body.sin-sesion .derecha, body.sin-sesion .con-sesion { display: none !important; }
+body.sin-sesion { padding-left: 0 !important; }
+body:not(.sin-sesion) .sin-sesion-solo { display: none; }
+body.en-linea .solo-local { display: none !important; }
+.acceso { max-width: 350px; margin: 24px auto; text-align: center; }
+.caja-acceso { border: 1px solid var(--borde); border-radius: 4px; padding: 32px 36px 24px; margin-bottom: 10px; background: #fff; }
+.acceso-logo { width: 190px; max-width: 100%; }
+.acceso-sub { color: var(--rojo); font-weight: 700; font-size: 1.6rem; margin-top: -4px; }
+
+/* Botones de me gusta, comentar, compartir y guardar */
+.acciones { display: flex; align-items: center; gap: 14px; padding: 8px 0 4px; }
+.accion { background: none; border: 0; padding: 0; color: #262626; font-size: 1.45rem; line-height: 1; }
+.accion:hover { opacity: .6; }
+.accion .bi-heart-fill { color: var(--rojo); }
+.pub-usuario { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; }
+.pub-usuario strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.btn-texto { background: none; border: 0; padding: 0; font-weight: 700; font-size: .9rem; white-space: nowrap; }
+.fila > .flex-grow-1 { min-width: 0; }
+.fila > .d-flex { flex-shrink: 0; }
+.btn { white-space: nowrap; }
+/* Crear */
+.tarjeta-crear { border: 1px solid var(--borde); border-radius: 14px; overflow: hidden; background: #fff; }
+.crear-enc { text-align: center; font-weight: 700; padding: 12px; border-bottom: 1px solid var(--borde); }
+.segmento { display: flex; background: #f2f2f2; border-radius: 10px; padding: 4px; }
+.segmento button { flex: 1; border: 0; background: none; border-radius: 8px; padding: 8px 4px; font-weight: 600; font-size: .9rem; color: #737373; display: flex; align-items: center; justify-content: center; gap: 6px; transition: background .2s, color .2s, box-shadow .2s; }
+.segmento button.activo { background: #fff; color: var(--rojo); box-shadow: 0 1px 4px rgba(0, 0, 0, .12); }
+.zona-subida { display: flex; align-items: center; justify-content: center; min-height: 260px; border: 2px dashed var(--borde); border-radius: 12px; cursor: pointer; overflow: hidden; background: #fafafa; transition: border-color .2s, background .2s; }
+.zona-subida:hover, .zona-subida.arrastrando { border-color: var(--rojo); background: #fff5f6; }
+.is-invalid ~ .zona-subida { border-color: var(--rojo); }
+.zona-subida img, .zona-subida video { max-width: 100%; max-height: 420px; display: block; }
+.zona-vacia { text-align: center; padding: 24px; color: #737373; }
+.zona-vacia i { font-size: 3rem; color: #262626; }
+.separador { display: flex; align-items: center; gap: 12px; color: #8e8e8e; font-size: .8rem; font-weight: 600; text-transform: uppercase; margin: 16px 0 12px; }
+.separador::before, .separador::after { content: ""; flex: 1; height: 1px; background: var(--borde); }
+.campo-icono { position: relative; }
+.campo-icono > i { position: absolute; left: 12px; top: 8px; font-size: 1.2rem; color: #8e8e8e; }
+.campo-icono input { padding-left: 38px; border-radius: 10px; }
+.pie-crear { display: flex; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--borde); }
+.pie-crear textarea { resize: none; box-shadow: none !important; }
+.etiqueta-yt { position: absolute; left: 10px; bottom: 10px; background: rgba(0, 0, 0, .75); color: #fff; font-size: .8rem; font-weight: 600; padding: 4px 10px; border-radius: 20px; }
+
+.opcion-crear { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding: 12px; border: 1px solid var(--borde); border-radius: 12px; }
+.form-check-input:checked { background-color: var(--rojo); border-color: var(--rojo); }
+.form-switch .form-check-input { width: 2.6em; height: 1.4em; cursor: pointer; }
+
+/* Contenido con descarga bloqueada: sin seleccionar, arrastrar ni menú de "guardar imagen" */
+.protegido, .protegido * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-user-drag: none; }
+.aviso.arriba { top: 70px; bottom: auto; }
+
+/* Foto de perfil */
+.avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+.foto-editor { text-align: center; margin-bottom: 20px; }
+.foto-circulo { width: 104px; height: 104px; border-radius: 50%; margin: 0 auto; display: block; position: relative; overflow: hidden; transition: transform .2s; }
+.foto-circulo:hover { transform: scale(1.04); }
+.foto-circulo .avatar { width: 100% !important; height: 100% !important; font-size: 44px !important; }
+.foto-circulo::after { content: "Cambiar"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: .85rem; font-weight: 600; color: #fff; background: rgba(0, 0, 0, .35); opacity: 0; transition: opacity .2s; }
+.foto-circulo:hover::after { opacity: 1; }
+.colores { display: flex; justify-content: center; gap: 10px; margin-top: 6px; }
+.colores button { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--borde); transition: transform .15s, box-shadow .15s; }
+.colores button.activo { box-shadow: 0 0 0 2px var(--rojo); transform: scale(1.12); }
+
+/* Mapa de la red */
+.estadisticas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+@media (max-width: 576px) { .estadisticas { grid-template-columns: repeat(2, 1fr); } }
+.stat { border: 1px solid var(--borde); border-radius: 12px; padding: 10px; text-align: center; }
+.stat strong { display: block; font-size: 1.35rem; color: var(--rojo); line-height: 1.1; }
+.stat span { font-size: .75rem; color: #737373; }
+.mapa { border: 1px solid var(--borde); border-radius: 14px; background: radial-gradient(circle at center, #fff 0%, #fafafa 70%); overflow: hidden; }
+.mapa svg { width: 100%; height: auto; display: block; touch-action: manipulation; }
+.nodo { cursor: pointer; }
+.nodo circle.borde { transition: stroke-width .2s; }
+.nodo:hover circle.borde { stroke-width: 5; }
+.nodo text { pointer-events: none; font-family: inherit; }
+.arista { transition: stroke .3s, stroke-width .3s, opacity .3s; }
+.leyenda { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; font-size: .78rem; color: #555; margin-top: 8px; }
+.punto { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 2px solid; margin-right: 5px; vertical-align: -1px; }
+.ruta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ruta .bi-arrow-right { color: var(--rojo); }
+.grado { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px; background: #fff0f2; color: var(--rojo); border-radius: 20px; padding: 3px 10px; font-size: .8rem; max-width: 100%; }
+
+/* Doble toque y notificaciones */
+.medio-caja { position: relative; user-select: none; }
+@keyframes corazonGrande { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.3); } 25% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); } 45% { transform: translate(-50%, -50%) scale(.95); } 70% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1); } }
+.corazon-grande { position: absolute; left: 50%; top: 50%; font-size: 96px; color: #fff; text-shadow: 0 4px 24px rgba(0, 0, 0, .35); pointer-events: none; animation: corazonGrande .9s ease-out forwards; }
+.aviso-fila { border-radius: 10px; padding: 8px; margin: 0; transition: background .4s; }
+.aviso-fila.no-leida { background: #fff0f2; }
+.mini-aviso { width: 44px; flex-shrink: 0; border-radius: 4px; }
+.mini-aviso .marca { font-size: .7rem; top: 2px; right: 3px; }
+
+/* Transiciones suaves */
+@keyframes aparecer { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes fundido { from { opacity: 0; } to { opacity: 1; } }
+@keyframes acercar { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes latido { 0% { transform: scale(1); } 40% { transform: scale(1.3); } 100% { transform: scale(1); } }
+main > section:not(.d-none) { animation: aparecer .3s ease-out; }
+.modal-ig:not(.d-none) { animation: fundido .2s ease-out; }
+.modal-ig:not(.d-none) .caja-modal { animation: acercar .25s cubic-bezier(.2, .8, .2, 1); }
+@keyframes subirAviso { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.aviso:not(.d-none) { animation: subirAviso .25s ease-out; }
+.accion i { display: inline-block; transition: transform .15s; }
+.accion:active i { transform: scale(.85); }
+.accion i.latido { animation: latido .35s ease-out; }
+.nav-item { transition: background .2s, color .2s; }
+.nav-item i { transition: transform .15s; }
+.nav-item:active i { transform: scale(.88); }
+.miniatura img, .miniatura video { transition: transform .35s ease, filter .35s ease; }
+.miniatura:hover img, .miniatura:hover video { transform: scale(1.04); filter: brightness(.85); }
+.anillo { transition: transform .2s; }
+.anillo:hover { transform: scale(1.05); }
+.btn { transition: background-color .2s, color .2s, border-color .2s, transform .1s; }
+.btn:active { transform: scale(.97); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+.perfil-cab { gap: 24px; }
+.perfil-cab > .dato { flex: 1; min-width: 0; }
+.contadores { display: flex; flex-wrap: wrap; gap: 16px; }
+@media (max-width: 576px) {
+    .perfil-cab { gap: 16px; }
+    .perfil-cab > .avatar, .perfil-cab > .anillo .avatar { width: 72px !important; height: 72px !important; font-size: 32px !important; }
+    .contadores { flex-wrap: nowrap; justify-content: space-between; gap: 8px; }
+    .contadores > * { display: flex; flex-direction: column; align-items: center; font-size: .85rem; line-height: 1.2; }
+}
+.pestanas { display: flex; justify-content: center; gap: 48px; border-top: 1px solid var(--borde); }
+.pestana { background: none; border: 0; border-top: 1px solid transparent; margin-top: -1px; padding: 12px 0; font-size: .8rem; font-weight: 600; letter-spacing: 1px; color: #8e8e8e; }
+.pestana.activo { color: var(--rojo); border-top-color: var(--rojo); }
+.nav-item { background: none; border: 0; color: #262626; display: flex; align-items: center; gap: 16px; padding: 12px; border-radius: 8px; position: relative; }
+.nav-item i { font-size: 1.5rem; }
+.nav-item:hover { background: #f2f2f2; }
+.nav-item.activo { color: var(--rojo); font-weight: 700; }
+.nav-item .badge { position: absolute; top: 0; right: -4px; font-size: .6rem; }
+.nav-item .badge-chat { left: 30px; right: auto; top: 4px; }
+.lateral { display: none; position: fixed; top: 56px; left: 0; bottom: 0; width: 72px; flex-direction: column; padding: 12px 8px; border-right: 1px solid var(--borde); background: #fff; }
+.lateral .nav-item span { display: none; }
+.inferior { position: fixed; left: 0; right: 0; bottom: 0; height: 52px; z-index: 1030; background: #fff; border-top: 1px solid var(--borde); display: flex; justify-content: space-around; align-items: center; }
+.contenido { display: flex; justify-content: center; gap: 40px; padding: 16px 0 70px; }
+.principal { width: 100%; max-width: 630px; min-width: 0; padding: 0 12px; }
+.columna { max-width: 470px; margin: 0 auto; }
+.derecha { display: none; width: 300px; padding-top: 8px; }
+@media (min-width: 768px) {
+    .lateral { display: flex; }
+    .inferior { display: none; }
+    body { padding-left: 72px; }
+    .contenido { padding: 24px 16px; }
+}
+@media (min-width: 992px) {
+    .lateral { width: 244px; }
+    .lateral .nav-item span { display: inline; }
+    body { padding-left: 244px; }
+}
+@media (min-width: 1280px) { .derecha { display: block; } .derecha.oculta { display: none; } }
+
+/* Avatares, historias y publicaciones */
+.avatar { border-radius: 50%; background: #262626; color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.anillo { padding: 3px; border-radius: 50%; background: linear-gradient(45deg, #dc3545, #8b0000); display: inline-flex; flex-shrink: 0; }
+.anillo .avatar { border: 3px solid #fff; box-sizing: content-box; }
+.historias { display: flex; gap: 14px; overflow-x: auto; padding: 4px 0 16px; }
+.pub { border-bottom: 1px solid var(--borde); padding-bottom: 12px; margin-bottom: 20px; }
+.pub-enc { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
+.medio { width: 100%; max-height: 585px; object-fit: contain; background: #000; display: block; border-radius: 4px; }
+.fila { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
+.aro { width: 84px; height: 84px; border: 2px solid #262626; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+.buscador { display: flex; align-items: center; gap: 8px; background: #efefef; border-radius: 10px; padding: 8px 12px; margin-bottom: 16px; }
+.buscador input { background: none; border: 0; outline: 0; width: 100%; }
+.grilla { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+.miniatura { position: relative; aspect-ratio: 1; background: #000; cursor: pointer; overflow: hidden; }
+.miniatura img, .miniatura video { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
+.marca { position: absolute; top: 6px; right: 8px; color: #fff; text-shadow: 0 0 4px #000; }
+.reels { height: calc(100vh - 56px - 52px - 24px); overflow-y: auto; scroll-snap-type: y mandatory; }
+.yt { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 4px; overflow: hidden; }
+.yt.vertical { width: auto; max-width: 100%; height: min(70vh, 640px); aspect-ratio: 9 / 16; margin: 0 auto; }
+.yt iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+.reel { scroll-snap-align: start; display: flex; justify-content: center; padding-bottom: 12px; }
+.reel .medio { max-height: 58vh; }
+@media (min-width: 768px) { .reels { height: calc(100vh - 56px - 48px); } }
+
+/* Mensajes y ventana emergente */
+.aviso { position: fixed; left: 50%; transform: translateX(-50%); bottom: 68px; z-index: 2000; padding: 10px 18px; border-radius: 8px; max-width: 90vw; font-weight: 600; font-size: .9rem; box-shadow: 0 2px 10px rgba(0, 0, 0, .3); }
+@media (min-width: 768px) { .aviso { bottom: 24px; } }
+.modal-ig { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, .65); z-index: 1050; display: flex; align-items: flex-start; justify-content: center; padding: 16px; overflow-y: auto; }
+.caja-modal { background: #fff; border-radius: 12px; width: 100%; max-width: 500px; margin: auto; }
+.caja-modal-enc { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; border-bottom: 1px solid var(--borde); font-weight: 700; }
+</style>
+</head>
+<body>
+
+<header class="cabecera">
+<span class="marca-logo enlace me-auto" onclick="mimostrar('inicio');"><img src="logo.png" alt="ceutec"><span>Community</span></span>
+<button type="button" class="nav-item p-1 con-sesion" data-ir="solicitudes" onclick="mimostrar('solicitudes');" title="Solicitudes"><i class="bi bi-heart"></i><span class="badge rounded-pill bg-danger d-none" id="badgeSolicitudes">0</span></button>
+<button type="button" class="nav-item p-1 con-sesion" onclick="mimenu();" title="Menú"><i class="bi bi-list"></i></button>
+</header>
+
+<nav class="lateral">
+<button type="button" class="nav-item" data-ir="inicio" onclick="mimostrar('inicio');"><i class="bi bi-house-door"></i><span>Inicio</span></button>
+<button type="button" class="nav-item" data-ir="buscar" onclick="mimostrar('buscar');"><i class="bi bi-search"></i><span>Buscar</span></button>
+<button type="button" class="nav-item" data-ir="reels" onclick="mimostrar('reels');"><i class="bi bi-camera-reels"></i><span>Reels</span></button>
+<button type="button" class="nav-item" data-ir="chat" onclick="michat();"><i class="bi bi-chat-dots"></i><span>Chat</span><b class="badge rounded-pill bg-danger d-none badge-chat">0</b></button>
+<button type="button" class="nav-item" data-ir="crear" onclick="mimostrar('crear');"><i class="bi bi-plus-square"></i><span>Crear</span></button>
+<button type="button" class="nav-item" data-ir="red" onclick="mimostrar('red');"><i class="bi bi-diagram-3"></i><span>Mi red</span></button>
+<button type="button" class="nav-item" data-ir="perfil" onclick="mimiperfil();"><i class="bi bi-person-circle"></i><span>Perfil</span></button>
+</nav>
+
+<div class="contenido">
+<main class="principal">
+
+<section id="seccionacceso" class="d-none">
+<div class="acceso">
+<div class="caja-acceso">
+<img src="logo.png" alt="ceutec" class="acceso-logo">
+<div class="acceso-sub">Community</div>
+<p class="text-muted small mb-4">La red social de los estudiantes de Ceutec.</p>
+<form novalidate onsubmit="miingresar(); return false;">
+<input type="text" class="form-control mb-2" id="loginUsuario" placeholder="Usuario o correo electrónico" autocomplete="username" autocapitalize="none">
+<div class="invalid-feedback text-start mb-2" id="error-loginUsuario"></div>
+<input type="password" class="form-control mb-2" id="loginClave" placeholder="Contraseña" autocomplete="current-password">
+<div class="invalid-feedback text-start mb-2" id="error-loginClave"></div>
+<button type="submit" class="btn btn-danger w-100 fw-semibold">Iniciar sesión</button>
+</form>
+</div>
+<div class="caja-acceso py-3">¿No tienes una cuenta? <span class="enlace text-danger fw-semibold" onclick="mimostrarcuenta();">Regístrate</span></div>
+<button type="button" class="btn btn-link btn-sm text-muted solo-local" onclick="miejemplo();">Cargar estudiantes de ejemplo</button>
+</div>
+</section>
+
+<section id="seccioninicio">
+<div class="columna">
+<div class="historias" id="historias"></div>
+<div id="feed"></div>
+</div>
+</section>
+
+<section id="seccionbuscar" class="d-none">
+<div class="buscador"><i class="bi bi-search"></i><input type="text" id="buscar" placeholder="Buscar por nombre, usuario o carrera" autocomplete="off" oninput="dibujarBuscar();"></div>
+<div id="busqueda"></div>
+</section>
+
+<section id="seccionreels" class="d-none">
+<div class="reels" id="reels"></div>
+</section>
+
+<section id="seccionchat" class="d-none">
+<div class="chat" id="chat"></div>
+</section>
+
+<section id="seccioncrear" class="d-none">
+<div class="columna tarjeta-crear">
+<div class="crear-enc">Crear nueva publicación</div>
+<div class="p-3">
+<div class="segmento">
+<button type="button" data-tipo="publicacion" onclick="mitipo('publicacion');"><i class="bi bi-grid-3x3"></i>Publicación</button>
+<button type="button" data-tipo="historia" onclick="mitipo('historia');"><i class="bi bi-plus-circle-dotted"></i>Historia</button>
+<button type="button" data-tipo="reel" onclick="mitipo('reel');"><i class="bi bi-camera-reels"></i>Reel</button>
+</div>
+<p class="small text-muted text-center my-2" id="pistaTipo">Foto o video que se queda en tu perfil.</p>
+<input type="file" class="d-none" id="archivo" accept="image/*,video/*" onchange="txtEnlace.value = ''; mivistaprevia();">
+<label for="archivo" class="zona-subida" id="zonaSubida">
+<div id="vistaPrevia"></div>
+</label>
+<div class="invalid-feedback" id="error-archivo"></div>
+<div class="separador"><span>o pega un enlace</span></div>
+<div class="campo-icono">
+<i class="bi bi-link-45deg"></i>
+<input type="text" class="form-control" id="enlace" autocomplete="off" placeholder="Enlace de YouTube o de una imagen o video" oninput="inpArchivo.value = ''; mivistaprevia();">
+<div class="invalid-feedback" id="error-enlace"></div>
+</div>
+<div class="pie-crear">
+<div id="avatarCrear"></div>
+<div class="flex-grow-1">
+<textarea class="form-control border-0 px-0" id="texto" rows="3" maxlength="200" placeholder="Escribe una descripción..." oninput="document.getElementById('contador').textContent = this.value.length + '/200';"></textarea>
+<div class="text-end small text-muted" id="contador">0/200</div>
+</div>
+</div>
+<div class="opcion-crear">
+<div>
+<div class="fw-semibold"><i class="bi bi-download me-1"></i>Permitir descargas</div>
+<div class="small text-muted" id="pistaDescarga">Quienes lo vean podrán descargarlo.</div>
+</div>
+<div class="form-check form-switch m-0"><input class="form-check-input" type="checkbox" role="switch" id="descargable" checked onchange="pintarDescarga();" aria-label="Permitir descargas"></div>
+</div>
+<div class="d-flex gap-2 mt-3">
+<button type="button" class="btn btn-light fw-semibold" onclick="milimpiarcrear();">Descartar</button>
+<button type="button" class="btn btn-danger fw-semibold flex-grow-1" onclick="mipublicar();">Compartir</button>
+</div>
+</div>
+</div>
+</section>
+
+<section id="seccionsolicitudes" class="d-none">
+<div class="columna" id="solicitudes"></div>
+</section>
+
+<section id="seccionperfil" class="d-none">
+<div id="perfil"></div>
+</section>
+
+<section id="seccioncuenta" class="d-none">
+<div class="columna">
+<h5 class="fw-bold mb-3 text-center" id="tituloCuenta">Crear cuenta</h5>
+<div class="foto-editor">
+<label for="fotoPerfil" class="foto-circulo enlace" id="fotoVista" title="Cambiar foto de perfil"></label>
+<input type="file" class="d-none" id="fotoPerfil" accept="image/*" onchange="mifotoperfil();">
+<div class="d-flex justify-content-center gap-3 mt-2">
+<label for="fotoPerfil" class="btn-texto text-danger enlace">Subir foto</label>
+<button type="button" class="btn-texto text-muted" id="btnQuitarFoto" onclick="miquitarfoto();">Quitar</button>
+</div>
+<div class="small text-muted mt-2">Color si no tienes foto</div>
+<div class="colores" id="colores"></div>
+</div>
+<form novalidate onsubmit="miformulario(); return false;">
+<label for="nombre" class="form-label fw-semibold">Nombre</label>
+<input type="text" class="form-control" id="nombre" autocomplete="off" oninput="pintarFotoFormulario();">
+<div class="invalid-feedback" id="error-nombre"></div>
+<label for="usuario" class="form-label fw-semibold mt-3">Usuario (no se puede cambiar)</label>
+<input type="text" class="form-control" id="usuario" autocomplete="off">
+<div class="invalid-feedback" id="error-usuario"></div>
+<label for="correo" class="form-label fw-semibold mt-3">Correo electrónico</label>
+<input type="email" class="form-control" id="correo" autocomplete="email" inputmode="email" placeholder="tu@correo.com">
+<div class="invalid-feedback" id="error-correo"></div>
+<div class="form-text"><i class="bi bi-shield-lock"></i> Solo tú lo ves. Tu cuenta, tus publicaciones, seguidores y chats quedan unidos a este correo, y puedes usarlo para iniciar sesión.</div>
+<label for="carrera" class="form-label fw-semibold mt-3">Carrera</label>
+<input type="text" class="form-control" id="carrera" autocomplete="off">
+<div class="invalid-feedback" id="error-carrera"></div>
+<label for="bio" class="form-label fw-semibold mt-3">Descripción del perfil (opcional)</label>
+<input type="text" class="form-control" id="bio" autocomplete="off" maxlength="100">
+<label for="clave" class="form-label fw-semibold mt-3" id="etiquetaClave">Contraseña (mínimo 6 caracteres)</label>
+<input type="password" class="form-control" id="clave" autocomplete="new-password">
+<div class="invalid-feedback" id="error-clave"></div>
+<label for="clave2" class="form-label fw-semibold mt-3">Repetir contraseña</label>
+<input type="password" class="form-control" id="clave2" autocomplete="new-password">
+<div class="invalid-feedback" id="error-clave2"></div>
+</form>
+<div class="d-grid gap-2 mt-3">
+<button type="button" id="btnRegistrar" class="btn btn-danger" onclick="miregistrar();">Registrar</button>
+<button type="button" id="btnGuardar" class="btn btn-danger" onclick="miguardar();" disabled>Guardar cambios</button>
+<button type="button" class="btn btn-light" onclick="milimpiar();">Limpiar</button>
+<button type="button" id="btnEliminar" class="btn btn-outline-danger d-none" onclick="mieliminarcuenta();">Eliminar cuenta</button>
+</div>
+<p class="text-center mt-3 sin-sesion-solo">¿Ya tienes una cuenta? <span class="enlace text-danger fw-semibold" onclick="mimostrar('acceso');">Inicia sesión</span></p>
+</div>
+</section>
+
+<section id="seccionred" class="d-none">
+<div class="columna">
+<h5 class="fw-bold mb-1">Mi red</h5>
+<p class="small text-muted mb-3">Cada círculo es un estudiante (un vértice del grafo) y cada flecha dice quién sigue a quién. Toca a alguien para ver cómo llegas a él.</p>
+<div class="estadisticas" id="redEstadisticas"></div>
+<div class="mapa"><svg id="mapaRed" viewBox="0 0 600 460" role="img" aria-label="Mapa de la red de estudiantes"></svg></div>
+<div class="leyenda">
+<span><i class="punto" style="border-color: var(--rojo); border-width: 3px;"></i>Tú</span>
+<span><i class="punto" style="border-color: #f08a96;"></i>Amigos (se siguen)</span>
+<span><i class="punto" style="border-color: #262626;"></i>Sigues</span>
+<span><i class="punto" style="border-color: #9a9a9a; border-style: dashed;"></i>Te sigue</span>
+</div>
+<div id="redDetalle" class="mt-3"></div>
+</div>
+</section>
+
+<section id="secciontecnico" class="d-none">
+<div class="columna">
+<h5 class="fw-bold mb-3">Panel técnico: cómo se usa la clase Grafo</h5>
+<p>La clase <strong>Grafo</strong> no se modificó y no es dirigida: <code>union</code> crea la arista en los dos sentidos. Pero "A sigue a B" sí tiene dirección, así que cada estudiante tiene <strong>dos vértices</strong>: <code>sigue:a</code> (a quién sigue) y <code>seguidor:a</code> (quién lo sigue). Si A sigue a B se une <code>sigue:A</code> con <code>seguidor:B</code>. Las solicitudes pendientes no están en el grafo: solo al aceptarlas se hace la unión.</p>
+<ul class="list-group mb-4">
+<li class="list-group-item"><strong>Registrar estudiante:</strong> <code>añadirVertice</code> de sus dos vértices.</li>
+<li class="list-group-item"><strong>Seguir / aceptar solicitud:</strong> <code>union</code>, y <code>ingresarPeso</code> guarda la fecha como peso para listar primero a los más recientes.</li>
+<li class="list-group-item"><strong>Dejar de seguir:</strong> <code>borrarArco</code>.</li>
+<li class="list-group-item"><strong>Chat:</strong> los contactos para escribir son los adyacentes de <code>sigue:yo</code> (a quienes sigo), más quien ya me haya escrito. Los mensajes se guardan aparte, no en el grafo.</li>
+<li class="list-group-item"><strong>¿Lo sigo? ¿Me sigue?:</strong> <code>esAdyacente</code>.</li>
+<li class="list-group-item"><strong>Seguidores y seguidos:</strong> adyacentes de <code>seguidor:u</code> y de <code>sigue:u</code>; sus cantidades son los contadores del perfil.</li>
+<li class="list-group-item"><strong>Ruta de conexión:</strong> búsqueda en anchura (BFS) sobre los adyacentes de <code>sigue:x</code> y <code>seguidor:x</code>; se muestra en el perfil ("Conexión: alfred → maria → ...").</li>
+<li class="list-group-item"><strong>Grados de separación:</strong> la cantidad de pasos de esa ruta BFS ("A 2 pasos de ti"), en cada perfil.</li>
+<li class="list-group-item"><strong>Mapa de la red ("Mi red"):</strong> dibuja cada vértice como un círculo y cada arista (adyacentes de <code>sigue:x</code>) como una flecha; amigos = los dos <code>esAdyacente</code>. Al tocar a alguien resalta la ruta más corta.</li>
+<li class="list-group-item"><strong>Sugerencias:</strong> personas sin conexión conmigo a las que siguen personas que yo sigo.</li>
+<li class="list-group-item"><strong>Eliminar estudiante:</strong> <code>borrarVertice</code> de sus dos vértices.</li>
+<li class="list-group-item"><strong>imprimirGrafo():</strong> está en el menú y escribe en la consola (F12).</li>
+</ul>
+<h6 class="fw-bold">Aristas actuales (sigue =&gt; seguidor)</h6>
+<ul class="list-group" id="adyacencia"></ul>
+</div>
+</section>
+
+</main>
+
+<aside class="derecha">
+<div class="fw-bold text-muted mb-3">Sugerencias para ti</div>
+<div id="lateralSugerencias"></div>
+</aside>
+</div>
+
+<nav class="inferior">
+<button type="button" class="nav-item" data-ir="inicio" onclick="mimostrar('inicio');"><i class="bi bi-house-door"></i></button>
+<button type="button" class="nav-item" data-ir="buscar" onclick="mimostrar('buscar');"><i class="bi bi-search"></i></button>
+<button type="button" class="nav-item" data-ir="crear" onclick="mimostrar('crear');"><i class="bi bi-plus-square"></i></button>
+<button type="button" class="nav-item" data-ir="reels" onclick="mimostrar('reels');"><i class="bi bi-camera-reels"></i></button>
+<button type="button" class="nav-item" data-ir="chat" onclick="michat();"><i class="bi bi-chat-dots"></i><b class="badge rounded-pill bg-danger d-none badge-chat">0</b></button>
+<button type="button" class="nav-item" data-ir="red" onclick="mimostrar('red');"><i class="bi bi-diagram-3"></i></button>
+<button type="button" class="nav-item" data-ir="perfil" onclick="mimiperfil();"><i class="bi bi-person-circle"></i></button>
+</nav>
+
+<div id="respuesta" class="aviso d-none"></div>
+
+<div id="overlay" class="modal-ig d-none" onclick="if (event.target === this) { cerrarOverlay(); }">
+<div class="caja-modal">
+<div class="caja-modal-enc"><span id="overlayTitulo" class="dato"></span><button type="button" class="btn btn-link text-dark p-0" onclick="cerrarOverlay();" aria-label="Cerrar"><i class="bi bi-x-lg fs-5"></i></button></div>
+<div id="overlayCuerpo"></div>
+</div>
+</div>
+
+<script src="grafo.js" charset="utf-8"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script src="config.js" charset="utf-8"></script>
+<script src="nube.js" charset="utf-8"></script>
+<script>
+// La clase Grafo NO es dirigida (union crea la arista en los dos sentidos) y no se modificó.
+// Para representar "ana sigue a luis" (que sí tiene dirección) cada estudiante tiene DOS vértices:
+//   "sigue:ana"     -> adyacentes = a quién sigue ana
+//   "seguidor:ana"  -> adyacentes = quién sigue a ana
+// Seguir = union("sigue:ana", "seguidor:luis") + ingresarPeso(..., fecha).
+// Más detalle en el "Panel técnico" (menú).
+const SIGUE = "sigue:";
+const SEGUIDOR = "seguidor:";
+const DIA = 24 * 60 * 60 * 1000;
+const MAX_BYTES = 40 * 1024 * 1024;
+const CLAVE = "redSocialInstagram";
+const CLAVE_SESION = "ceutecSesion";
+const PANTALLAS = ["acceso", "inicio", "buscar", "reels", "chat", "crear", "solicitudes", "perfil", "red", "cuenta", "tecnico"];
+const SIN_SESION = ["acceso", "cuenta"];
+const CLAVE_EJEMPLO = "ceutec123";
+const COLORES = ["#262626", "#dc3545", "#8b0000", "#d63384", "#fd7e14", "#198754", "#0d6efd", "#6f42c1"];
+let fotoTemporal = "";
+let colorTemporal = COLORES[0];
+
+let estudiantes = {};
+let solicitudes = [];
+let notificaciones = [];
+let mensajes = [];   // chat: { de, para, texto, fecha, leido }
+let chatCon = "";   // con quién está abierta la conversación
+let contenidos = [];
+let activo = "";
+let verPerfil = "";
+let pantalla = "inicio";
+let tipoCrear = "publicacion";
+let pestanaPerfil = "publicaciones";
+let editando = false;
+let pendienteEliminar = false;
+let pendienteReiniciar = false;
+let overlayDibujar = null;
+let temporizador = null;
+let dbMedia = null;
+const memoria = new Map();
+const urls = new Map();
+
+const txtNombre = document.getElementById("nombre");
+const txtUsuario = document.getElementById("usuario");
+const txtCarrera = document.getElementById("carrera");
+const txtCorreo = document.getElementById("correo");
+const txtBio = document.getElementById("bio");
+const txtBuscar = document.getElementById("buscar");
+const txtTexto = document.getElementById("texto");
+const txtEnlace = document.getElementById("enlace");
+const inpArchivo = document.getElementById("archivo");
+const txtClave = document.getElementById("clave");
+const txtClave2 = document.getElementById("clave2");
+const txtLoginUsuario = document.getElementById("loginUsuario");
+const txtLoginClave = document.getElementById("loginClave");
+const pRespuesta = document.getElementById("respuesta");
+const btnRegistrar = document.getElementById("btnRegistrar");
+const btnGuardar = document.getElementById("btnGuardar");
+const btnEliminar = document.getElementById("btnEliminar");
+const divCuerpo = document.getElementById("overlayCuerpo");
+
+// ---------- Ayudas para crear elementos ----------
+
+function el(etiqueta, clase, texto) {
+    const e = document.createElement(etiqueta);
+    if (clase) {
+        e.className = clase;
+    }
+    if (texto !== undefined) {
+        e.textContent = texto;
+    }
+    return e;
+}
+
+function icono(nombre, clase) {
+    return el("i", "bi bi-" + nombre + (clase ? " " + clase : ""));
+}
+
+function boton(texto, clase, accion) {
+    const b = el("button", "btn btn-sm " + clase, texto);
+    b.type = "button";
+    b.onclick = accion;
+    return b;
+}
+
+function estadoVacio(nombreIcono, titulo, texto) {
+    const c = el("div", "text-center py-5 px-3");
+    const aro = el("div", "aro mx-auto mb-3");
+    aro.appendChild(icono(nombreIcono, "fs-1"));
+    c.appendChild(aro);
+    c.appendChild(el("div", "fs-5 fw-bold", titulo));
+    c.appendChild(el("div", "text-muted", texto));
+    return c;
+}
+
+function mostrarMensaje(texto, esError = false, arriba = false) {
+    pRespuesta.textContent = texto;
+    pRespuesta.className = "aviso text-white " + (esError ? "bg-danger" : "bg-dark") + (arriba ? " arriba" : "");
+    clearTimeout(temporizador);
+    temporizador = setTimeout(function () {
+        pRespuesta.classList.add("d-none");
+    }, 4000);
+}
+
+function marcarError(id, texto) {
+    document.getElementById(id).classList.add("is-invalid");
+    document.getElementById("error-" + id).textContent = texto;
+}
+
+function limpiarErrores() {
+    ["nombre", "usuario", "correo", "carrera", "clave", "clave2", "loginUsuario", "loginClave", "archivo", "enlace"].forEach(function (id) {
+        document.getElementById(id).classList.remove("is-invalid");
+    });
+}
+
+// ---------- Fotos y videos (IndexedDB) ----------
+
+function abrirDB() {
+    return new Promise(function (ok) {
+        try {
+            const r = indexedDB.open("redSocialMedia", 1);
+            r.onupgradeneeded = function () { r.result.createObjectStore("media"); };
+            r.onsuccess = function () { dbMedia = r.result; ok(); };
+            r.onerror = function () { ok(); };
+            r.onblocked = function () { ok(); };
+        } catch (e) {
+            ok();
+        }
+    });
+}
+
+function guardarBlob(id, blob) {
+    memoria.set(id, blob);
+    return new Promise(function (ok) {
+        if (!dbMedia) {
+            ok();
+            return;
+        }
+        try {
+            const t = dbMedia.transaction("media", "readwrite");
+            t.objectStore("media").put(blob, id);
+            t.oncomplete = function () { ok(); };
+            t.onerror = function () { ok(); };
+            t.onabort = function () { ok(); };
+        } catch (e) {
+            ok();
+        }
+    });
+}
+
+function leerBlob(id) {
+    if (memoria.has(id)) {
+        return Promise.resolve(memoria.get(id));
+    }
+    return new Promise(function (ok) {
+        if (!dbMedia) {
+            ok(null);
+            return;
+        }
+        try {
+            const r = dbMedia.transaction("media").objectStore("media").get(id);
+            r.onsuccess = function () { ok(r.result || null); };
+            r.onerror = function () { ok(null); };
+        } catch (e) {
+            ok(null);
+        }
+    });
+}
+
+function borrarBlob(id) {
+    if (!id) {
+        return;
+    }
+    memoria.delete(id);
+    if (urls.has(id)) {
+        URL.revokeObjectURL(urls.get(id));
+        urls.delete(id);
+    }
+    if (dbMedia) {
+        try { dbMedia.transaction("media", "readwrite").objectStore("media").delete(id); } catch (e) { }
+    }
+}
+
+function vaciarMedia() {
+    memoria.clear();
+    urls.forEach(function (url) { URL.revokeObjectURL(url); });
+    urls.clear();
+    if (dbMedia) {
+        try { dbMedia.transaction("media", "readwrite").objectStore("media").clear(); } catch (e) { }
+    }
+}
+
+function ponerFuente(elemento, c) {
+    if (c.url) {
+        elemento.src = c.url;
+        return;
+    }
+    if (urls.has(c.mediaId)) {
+        elemento.src = urls.get(c.mediaId);
+        return;
+    }
+    leerBlob(c.mediaId).then(function (blob) {
+        if (!blob) {
+            return;
+        }
+        if (!urls.has(c.mediaId)) {
+            urls.set(c.mediaId, URL.createObjectURL(blob));
+        }
+        elemento.src = urls.get(c.mediaId);
+    });
+}
+
+// ---------- Datos guardados ----------
+
+function guardar() {
+    if (EN_LINEA) {
+        programarSubidaNube(); // en línea todo se guarda en Supabase (nube.js)
+        return;
+    }
+    try {
+        localStorage.setItem(CLAVE, JSON.stringify({
+            estudiantes: estudiantes,
+            solicitudes: solicitudes,
+            notificaciones: notificaciones,
+            mensajes: mensajes,
+            contenidos: contenidos,
+            activo: activo,
+            vertices: grafo.vertices
+        }));
+        // Cada pestaña recuerda su propia sesión (así se puede probar el chat con dos cuentas a la vez)
+        sessionStorage.setItem(CLAVE_SESION, activo);
+    } catch (e) {
+    }
+}
+
+function cargar() {
+    try {
+        const texto = localStorage.getItem(CLAVE);
+        if (!texto) {
+            return;
+        }
+        const datos = JSON.parse(texto);
+        estudiantes = datos.estudiantes || {};
+        solicitudes = datos.solicitudes || [];
+        notificaciones = datos.notificaciones || [];
+        mensajes = datos.mensajes || [];
+        contenidos = datos.contenidos || [];
+        const deEstaPestana = sessionStorage.getItem(CLAVE_SESION);
+        const sesion = deEstaPestana !== null ? deEstaPestana : datos.activo;
+        activo = estudiantes[sesion] ? sesion : "";
+        grafo.vertices = datos.vertices || {};
+        // Cuentas de la versión anterior (sin contraseña) reciben la contraseña de ejemplo
+        Object.keys(estudiantes).forEach(function (u) {
+            if (!estudiantes[u].clave) {
+                activo = "";
+            }
+            estudiantes[u].clave = estudiantes[u].clave || cifrar(u, CLAVE_EJEMPLO);
+            estudiantes[u].guardados = estudiantes[u].guardados || [];
+        });
+        contenidos.forEach(function (c) {
+            c.likes = c.likes || [];
+        });
+    } catch (e) {
+    }
+}
+
+function nuevoId(prefijo) {
+    return prefijo + Date.now().toString(36) + Math.floor(Math.random() * 1000000).toString(36);
+}
+
+// La contraseña nunca se guarda tal cual, solo su resumen (hash).
+// Es una protección básica del boceto; con la base de datos el servidor se encargará de esto.
+function cifrar(usuario, clave) {
+    const texto = usuario.toLowerCase() + ":" + clave;
+    let h1 = 0xdeadbeef;
+    let h2 = 0x41c6ce57;
+    for (let i = 0; i < texto.length; i++) {
+        const c = texto.charCodeAt(i);
+        h1 = Math.imul(h1 ^ c, 2654435761);
+        h2 = Math.imul(h2 ^ c, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (h2 >>> 0).toString(16) + (h1 >>> 0).toString(16);
+}
+
+function crearEstudiante(nombre, usuario, carrera, bio, privada, clave) {
+    return { nombre: nombre, usuario: usuario, carrera: carrera, bio: bio, privada: privada, clave: cifrar(usuario, clave), guardados: [] };
+}
+
+function buscarUsuario(usuario) {
+    for (const u in estudiantes) {
+        if (u.toLowerCase() === usuario.toLowerCase()) {
+            return estudiantes[u];
+        }
+    }
+    return null;
+}
+
+// Cada correo pertenece a una sola cuenta
+function buscarCorreo(correo) {
+    correo = correo.trim().toLowerCase();
+    for (const u in estudiantes) {
+        if ((estudiantes[u].correo || "") === correo) {
+            return estudiantes[u];
+        }
+    }
+    return null;
+}
+
+// Para iniciar sesión sirve el usuario o el correo
+function buscarCuenta(texto) {
+    return texto.indexOf("@") > 0 ? buscarCorreo(texto) : buscarUsuario(texto.replace(/^@/, ""));
+}
+
+// Devuelve true si hay error en el correo. "propio" = usuario que lo está editando (puede dejar el suyo).
+function validarCorreo(propio) {
+    const correo = txtCorreo.value.trim().toLowerCase();
+    if (correo === "") {
+        marcarError("correo", "Ingrese su correo electrónico.");
+        return true;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(correo) || correo.length > 120) {
+        marcarError("correo", "Escriba un correo válido, por ejemplo nombre@correo.com.");
+        return true;
+    }
+    const dueno = buscarCorreo(correo);
+    if (dueno !== null && dueno.usuario !== propio) {
+        marcarError("correo", "Ese correo ya está unido a otra cuenta.");
+        return true;
+    }
+    return false;
+}
+
+// ---------- Seguidores con la clase Grafo ----------
+
+function loSigue(a, b) {
+    return grafo.esAdyacente(SIGUE + a, SEGUIDOR + b);
+}
+
+function seguir(a, b) {
+    grafo.union(SIGUE + a, SEGUIDOR + b);
+    grafo.ingresarPeso(SIGUE + a, SEGUIDOR + b, Date.now());
+}
+
+function vecinos(vertice, prefijo) {
+    const arcos = grafo.vertices[vertice] || {};
+    return Object.keys(arcos).sort(function (x, y) {
+        return arcos[y] - arcos[x];
+    }).map(function (x) {
+        return x.slice(prefijo.length);
+    }).filter(function (x) {
+        return estudiantes[x] !== undefined;
+    });
+}
+
+function siguiendoDe(a) {
+    return vecinos(SIGUE + a, SEGUIDOR);
+}
+
+function seguidoresDe(b) {
+    return vecinos(SEGUIDOR + b, SIGUE);
+}
+
+function haySolicitud(de, para) {
+    return solicitudes.some(function (s) {
+        return s.de === de && s.para === para;
+    });
+}
+
+function quitarSolicitud(de, para) {
+    solicitudes = solicitudes.filter(function (s) {
+        return !(s.de === de && s.para === para);
+    });
+}
+
+function esPrivada(u) {
+    return estudiantes[u].privada === true;
+}
+
+function puedeVer(quien, dueno) {
+    return quien === dueno || !esPrivada(dueno) || loSigue(quien, dueno);
+}
+
+function estadoSeguimiento(a, b) {
+    if (a === b) return "yo";
+    if (loSigue(a, b)) return "siguiendo";
+    if (haySolicitud(a, b)) return "pendiente";
+    if (loSigue(b, a)) return "seguirTambien";
+    return "seguir";
+}
+
+// Ruta de conexión: búsqueda en anchura sobre los seguidos (adyacentes de "sigue:x" en el Grafo)
+function rutaConexion(a, b) {
+    const previo = {};
+    previo[a] = null;
+    const cola = [a];
+    while (cola.length > 0) {
+        const x = cola.shift();
+        if (x === b) {
+            const ruta = [];
+            for (let n = b; n !== null; n = previo[n]) {
+                ruta.unshift(n);
+            }
+            return ruta;
+        }
+        siguiendoDe(x).concat(seguidoresDe(x)).forEach(function (y) {
+            if (!(y in previo)) {
+                previo[y] = x;
+                cola.push(y);
+            }
+        });
+    }
+    return [];
+}
+
+// Relación de x conmigo, para saber si lo conozco (consultas con esAdyacente)
+function relacionConmigo(x) {
+    if (activo === "" || x === activo) {
+        return x === activo ? "Eres tú" : "";
+    }
+    const partes = [];
+    if (loSigue(activo, x)) partes.push("Lo sigues");
+    if (loSigue(x, activo)) partes.push("Te sigue");
+    const comunes = siguiendoDe(activo).filter(function (y) {
+        return y !== x && loSigue(y, x);
+    });
+    if (comunes.length > 0) {
+        partes.push("Seguido por " + comunes.slice(0, 2).join(", ") + (comunes.length > 2 ? " y " + (comunes.length - 2) + " más" : ""));
+    }
+    return partes.join(" · ");
+}
+
+function sugerencias() {
+    const lista = [];
+    Object.keys(estudiantes).forEach(function (u) {
+        if (u === activo || loSigue(activo, u) || loSigue(u, activo) || haySolicitud(activo, u) || haySolicitud(u, activo)) {
+            return;
+        }
+        const comunes = siguiendoDe(activo).filter(function (x) {
+            return loSigue(x, u);
+        });
+        if (comunes.length > 0) {
+            lista.push({ usuario: u, comunes: comunes });
+        }
+    });
+    lista.sort(function (a, b) {
+        return b.comunes.length - a.comunes.length;
+    });
+    return lista;
+}
+
+// ---------- Contenido ----------
+
+function masNuevo(a, b) {
+    return b.fecha - a.fecha;
+}
+
+function buscarContenido(id) {
+    return contenidos.filter(function (c) { return c.id === id; })[0] || null;
+}
+
+function historiasDe(u) {
+    if (!puedeVer(activo, u)) {
+        return [];
+    }
+    return contenidos.filter(function (c) {
+        return c.autor === u && c.tipo === "historia" && Date.now() - c.fecha < DIA;
+    }).sort(function (a, b) {
+        return a.fecha - b.fecha;
+    });
+}
+
+function publicacionesDe(u) {
+    return contenidos.filter(function (c) {
+        return c.autor === u && c.tipo !== "historia";
+    }).sort(masNuevo);
+}
+
+function tiempo(f) {
+    const s = Math.floor((Date.now() - f) / 1000);
+    if (s < 60) return "ahora";
+    const m = Math.floor(s / 60);
+    if (m < 60) return m + " min";
+    const h = Math.floor(m / 60);
+    if (h < 24) return h + " h";
+    return Math.floor(h / 24) + " d";
+}
+
+// ---------- Piezas de pantalla ----------
+
+// Círculo con la foto de perfil (recortada para llenar el círculo) o la inicial sobre su color
+function crearCirculo(nombre, foto, color, px) {
+    const a = el("div", "avatar");
+    if (foto) {
+        const img = el("img");
+        img.src = foto;
+        img.alt = nombre;
+        a.appendChild(img);
+    } else {
+        a.textContent = (nombre.trim().charAt(0) || "?").toUpperCase();
+    }
+    a.style.background = color || COLORES[0];
+    a.style.width = px + "px";
+    a.style.height = px + "px";
+    a.style.fontSize = Math.round(px / 2.2) + "px";
+    return a;
+}
+
+function crearAvatar(u, px, conAnillo, accion) {
+    const est = estudiantes[u];
+    const a = crearCirculo(est.nombre, est.foto, est.color, px);
+    if (!conAnillo) {
+        if (accion) {
+            a.classList.add("enlace");
+            a.onclick = accion;
+        }
+        return a;
+    }
+    const anillo = el("div", "anillo enlace");
+    anillo.appendChild(a);
+    anillo.onclick = accion;
+    return anillo;
+}
+
+function crearBotonSeguir(u) {
+    const botones = {
+        siguiendo: ["Dejar de seguir", "btn-light"],
+        pendiente: ["Pendiente", "btn-outline-secondary"],
+        seguirTambien: ["Seguir también", "btn-danger"],
+        seguir: ["Seguir", "btn-danger"]
+    };
+    const b = botones[estadoSeguimiento(activo, u)] || botones.seguir;
+    return boton(b[0], b[1] + " fw-semibold", function () {
+        alternarSeguimiento(u);
+    });
+}
+
+function crearFila(u, extra, agregar) {
+    const fila = el("div", "fila");
+    fila.appendChild(crearAvatar(u, 44, historiasDe(u).length > 0, function () { irPerfil(u); }));
+    const info = el("div", "flex-grow-1 dato");
+    const nombre = el("strong", "enlace", u);
+    nombre.onclick = function () { irPerfil(u); };
+    info.appendChild(nombre);
+    if (esPrivada(u)) {
+        info.appendChild(icono("lock-fill", "ms-1 small text-muted"));
+    }
+    info.appendChild(el("div", "small text-muted", estudiantes[u].nombre + " | " + estudiantes[u].carrera));
+    if (extra) {
+        info.appendChild(el("div", "small text-danger", extra));
+    }
+    fila.appendChild(info);
+    const botones = el("div", "d-flex gap-2");
+    if (agregar) {
+        agregar(botones);
+    }
+    fila.appendChild(botones);
+    return fila;
+}
+
+// Saca el código del video de un enlace de YouTube (normal, youtu.be, shorts o embed). "" si no es de YouTube.
+function idYoutube(enlace) {
+    const r = /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/i.exec(enlace);
+    return r ? r[1] : "";
+}
+
+function crearYoutube(c, clase) {
+    const caja = el("div", clase);
+    const marco = el("div", "yt" + (c.tipo === "reel" || /\/shorts\//i.test(c.url) ? " vertical" : ""));
+    const iframe = el("iframe");
+    iframe.src = "https://www.youtube-nocookie.com/embed/" + c.youtube + "?rel=0&playsinline=1";
+    iframe.title = c.texto || "Video de YouTube";
+    iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+    iframe.allowFullscreen = true;
+    iframe.referrerPolicy = "strict-origin-when-cross-origin";
+    marco.appendChild(iframe);
+    caja.appendChild(marco);
+    // Por si YouTube no deja reproducirlo aquí (algunos videos o al abrir el archivo sin servidor)
+    const ver = el("a", "small text-muted d-inline-block mt-1", "Ver en YouTube");
+    ver.href = "https://www.youtube.com/watch?v=" + c.youtube;
+    ver.target = "_blank";
+    ver.rel = "noopener";
+    caja.appendChild(ver);
+    return caja;
+}
+
+// Si el creador bloqueó la descarga: sin clic derecho / pulsación larga, sin arrastrar
+// y sin el botón de descarga del reproductor de video.
+function esDescargable(c) {
+    return c.descargable !== false;
+}
+
+function avisoProtegido(e) {
+    e.preventDefault();
+    mostrarMensaje("Este contenido fue protegido por su creador: no se puede descargar ni copiar.", true, true);
+}
+
+function protegerMedia(elemento, c) {
+    if (esDescargable(c)) {
+        return elemento;
+    }
+    elemento.classList.add("protegido");
+    elemento.addEventListener("contextmenu", avisoProtegido);
+    elemento.addEventListener("dragstart", function (e) { e.preventDefault(); });
+    elemento.querySelectorAll("img, video").forEach(function (m) { m.draggable = false; });
+    if (elemento.tagName === "IMG" || elemento.tagName === "VIDEO") {
+        elemento.draggable = false;
+    }
+    if (elemento.tagName === "VIDEO") {
+        elemento.setAttribute("controlsList", "nodownload noremoteplayback");
+        elemento.disablePictureInPicture = true;
+    }
+    return elemento;
+}
+
+function descargar(c) {
+    if (!esDescargable(c)) {
+        mostrarMensaje("Este contenido fue protegido por su creador: no se puede descargar ni copiar.", true, true);
+        return;
+    }
+    const bajar = function (href, extension) {
+        const a = el("a");
+        a.href = href;
+        a.download = "ceutec-" + c.autor + "-" + c.id + extension;
+        a.target = "_blank";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+    };
+    if (c.url) {
+        bajar(c.url, "");
+        return;
+    }
+    leerBlob(c.mediaId).then(function (blob) {
+        if (!blob) {
+            mostrarMensaje("No se encontró el archivo.", true);
+            return;
+        }
+        const url = URL.createObjectURL(blob);
+        bajar(url, "." + ((blob.type.split("/")[1] || "bin").replace("jpeg", "jpg").split(";")[0]));
+        setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
+        mostrarMensaje("Descargando...");
+    });
+}
+
+function crearMedia(c, clase) {
+    if (c.youtube) {
+        return protegerMedia(crearYoutube(c, ""), c);
+    }
+    let m;
+    if (c.media === "video") {
+        m = el("video", clase);
+        m.controls = true;
+        m.preload = "metadata";
+        m.playsInline = true;
+        m.loop = c.tipo === "reel";
+    } else {
+        m = el("img", clase);
+        m.alt = c.texto || "Publicación";
+    }
+    ponerFuente(m, c);
+    return protegerMedia(m, c);
+}
+
+function crearMiniatura(c) {
+    const caja = el("div", "miniatura");
+    caja.onclick = function () { abrirContenido(c.id); };
+    let m;
+    if (c.youtube) {
+        m = el("img");
+        m.alt = c.texto || "Video de YouTube";
+        m.src = "https://i.ytimg.com/vi/" + c.youtube + "/hqdefault.jpg";
+        caja.appendChild(m);
+        caja.appendChild(icono(c.tipo === "reel" ? "camera-reels-fill" : "youtube", "marca"));
+        return protegerMedia(caja, c);
+    } else if (c.media === "video") {
+        m = el("video");
+        m.muted = true;
+        m.preload = "metadata";
+        m.playsInline = true;
+    } else {
+        m = el("img");
+        m.alt = c.texto || "Publicación";
+    }
+    ponerFuente(m, c);
+    caja.appendChild(m);
+    if (c.media === "video") {
+        caja.appendChild(icono(c.tipo === "reel" ? "camera-reels-fill" : "play-fill", "marca"));
+    }
+    return protegerMedia(caja, c);
+}
+
+function crearGrilla(lista) {
+    const g = el("div", "grilla");
+    lista.forEach(function (c) {
+        g.appendChild(crearMiniatura(c));
+    });
+    return g;
+}
+
+function dibujarComentarios(lista, c, todos) {
+    lista.innerHTML = "";
+    const visibles = todos ? c.comentarios : c.comentarios.slice(-2);
+    if (visibles.length < c.comentarios.length) {
+        const ver = el("div", "small text-muted enlace", "Ver los " + c.comentarios.length + " comentarios");
+        ver.onclick = function () { dibujarComentarios(lista, c, true); };
+        lista.appendChild(ver);
+    }
+    visibles.forEach(function (k) {
+        const linea = el("div", "small dato");
+        linea.appendChild(el("strong", "", k.autor + " "));
+        linea.appendChild(document.createTextNode(k.texto));
+        lista.appendChild(linea);
+    });
+}
+
+// ---------- Notificaciones ----------
+
+const TEXTOS_AVISO = {
+    seguir: "comenzó a seguirte.",
+    aceptar: "aceptó tu solicitud de seguimiento.",
+    like: "le gustó tu publicación.",
+    likeHistoria: "le gustó tu historia.",
+    comentario: "comentó: ",
+    respuesta: "respondió a tu historia: "
+};
+
+function notificar(para, tipo, contenidoId, texto) {
+    if (para === activo || estudiantes[para] === undefined) {
+        return;
+    }
+    notificaciones.push({ id: nuevoId("n"), para: para, de: activo, tipo: tipo, contenido: contenidoId || "", texto: texto || "", fecha: Date.now(), leida: false });
+}
+
+function quitarNotificacion(para, tipo, contenidoId) {
+    notificaciones = notificaciones.filter(function (n) {
+        return !(n.para === para && n.de === activo && n.tipo === tipo && n.contenido === (contenidoId || ""));
+    });
+}
+
+function actualizarBadge() {
+    const pendientes = activo === "" ? 0 : solicitudes.filter(function (s) { return s.para === activo; }).length
+        + notificaciones.filter(function (n) { return n.para === activo && !n.leida; }).length;
+    const badge = document.getElementById("badgeSolicitudes");
+    badge.textContent = pendientes > 9 ? "9+" : pendientes;
+    badge.classList.toggle("d-none", pendientes === 0);
+    const sinLeer = activo === "" ? 0 : mensajes.filter(function (m) { return m.para === activo && !m.leido; }).length;
+    // Numerito del chat: cuántos mensajes me escribieron y todavía no he leído (1, 2, 29...)
+    document.querySelectorAll(".badge-chat").forEach(function (b) {
+        b.textContent = sinLeer > 99 ? "99+" : sinLeer;
+        b.classList.toggle("d-none", sinLeer === 0);
+    });
+    // También en la pestaña del navegador y, si se instaló como app, en su ícono
+    document.title = (sinLeer > 0 ? "(" + sinLeer + ") " : "") + "Ceutec Community";
+    if ("setAppBadge" in navigator) {
+        (sinLeer > 0 ? navigator.setAppBadge(sinLeer) : navigator.clearAppBadge()).catch(function () {});
+    }
+}
+
+function comentar(c, entrada, lista) {
+    if (activo === "") {
+        mostrarMensaje("Inicie sesión para comentar.", true);
+        return;
+    }
+    const texto = entrada.value.trim();
+    if (texto === "") {
+        mostrarMensaje("Escriba un comentario.", true);
+        return;
+    }
+    c.comentarios.push({ autor: activo, texto: texto, fecha: Date.now() });
+    notificar(c.autor, "comentario", c.id, texto);
+    entrada.value = "";
+    guardar();
+    dibujarComentarios(lista, c, true);
+}
+
+// "Seguir" junto al nombre, como en Instagram (no hace falta entrar al perfil)
+function crearSeguirTexto(u) {
+    const estado = estadoSeguimiento(activo, u);
+    if (estado === "yo") {
+        return null;
+    }
+    const textos = { siguiendo: "Dejar de seguir", pendiente: "Pendiente" };
+    const b = el("button", "btn-texto " + (estado === "siguiendo" || estado === "pendiente" ? "text-muted" : "text-danger"),
+        textos[estado] || "Seguir");
+    b.type = "button";
+    b.onclick = function () { alternarSeguimiento(u); };
+    return b;
+}
+
+function crearAccion(nombreIcono, titulo, accion) {
+    const b = el("button", "accion");
+    b.type = "button";
+    b.title = titulo;
+    b.setAttribute("aria-label", titulo);
+    b.appendChild(icono(nombreIcono));
+    b.onclick = accion;
+    return b;
+}
+
+function alternarLista(lista, valor) {
+    const i = lista.indexOf(valor);
+    if (i === -1) {
+        lista.push(valor);
+    } else {
+        lista.splice(i, 1);
+    }
+    guardar();
+    return i === -1;
+}
+
+function compartir(c) {
+    const texto = "Mira esta publicación de @" + c.autor + " en Ceutec Community" + (c.texto ? ": " + c.texto : "");
+    const enlace = c.url || location.href;
+    if (navigator.share) {
+        navigator.share({ title: "Ceutec Community", text: texto, url: enlace }).catch(function () { });
+    } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(texto + " " + enlace).then(function () {
+            mostrarMensaje("Enlace copiado. Péguelo donde quiera compartirlo.");
+        }, function () {
+            mostrarMensaje("No se pudo copiar el enlace.", true);
+        });
+    } else {
+        mostrarMensaje("Su navegador no permite compartir.", true);
+    }
+}
+
+// Barra de me gusta, comentar, compartir y guardar. Se actualiza en su lugar, sin redibujar la pantalla.
+function crearAcciones(c, entrada) {
+    c.likes = c.likes || [];
+    const caja = el("div");
+    const barra = el("div", "acciones");
+    const total = el("div", "fw-semibold small");
+    const pintar = function () {
+        const leGusta = c.likes.indexOf(activo) !== -1;
+        const guardado = estudiantes[activo].guardados.indexOf(c.id) !== -1;
+        corazon.firstChild.className = "bi bi-" + (leGusta ? "heart-fill" : "heart");
+        marcador.firstChild.className = "bi bi-" + (guardado ? "bookmark-fill" : "bookmark");
+        total.textContent = c.likes.length === 0 ? "" : c.likes.length + " Me gusta";
+    };
+    const tipoLike = c.tipo === "historia" ? "likeHistoria" : "like";
+    const corazon = crearAccion("heart", "Me gusta", function () {
+        if (alternarLista(c.likes, activo)) {
+            notificar(c.autor, tipoLike, c.id);
+            pintar();
+            corazon.firstChild.classList.add("latido");
+        } else {
+            quitarNotificacion(c.autor, tipoLike, c.id);
+            pintar();
+        }
+        guardar();
+    });
+    // Para el doble toque sobre la foto: solo da me gusta (no lo quita)
+    caja.darLike = function () {
+        if (c.likes.indexOf(activo) === -1) {
+            corazon.onclick();
+        }
+    };
+    const marcador = crearAccion("bookmark", "Guardar", function () {
+        mostrarMensaje(alternarLista(estudiantes[activo].guardados, c.id) ? "Guardado en tu perfil." : "Se quitó de Guardados.");
+        pintar();
+    });
+    marcador.classList.add("ms-auto");
+    barra.appendChild(corazon);
+    barra.appendChild(crearAccion("chat", "Comentar", function () { entrada.focus(); }));
+    barra.appendChild(crearAccion("send", "Compartir", function () { compartir(c); }));
+    // Botón de descarga solo si el creador lo permite (YouTube no se puede descargar)
+    if (esDescargable(c) && !c.youtube) {
+        barra.appendChild(crearAccion("download", "Descargar", function () { descargar(c); }));
+    }
+    barra.appendChild(marcador);
+    caja.appendChild(barra);
+    caja.appendChild(total);
+    pintar();
+    return caja;
+}
+
+function crearEntradaComentario(placeholder, enviar) {
+    const form = el("div", "d-flex align-items-center gap-2 border-top pt-2 mt-1");
+    const entrada = el("input", "form-control form-control-sm border-0 px-0");
+    entrada.type = "text";
+    entrada.placeholder = placeholder;
+    entrada.maxLength = 200;
+    entrada.onkeydown = function (e) {
+        if (e.key === "Enter") {
+            enviar();
+        }
+    };
+    form.appendChild(entrada);
+    const publicar = el("button", "btn-texto text-danger", "Publicar");
+    publicar.type = "button";
+    publicar.onclick = enviar;
+    form.appendChild(publicar);
+    return { form: form, entrada: entrada };
+}
+
+function crearEncabezado(c) {
+    const enc = el("div", "pub-enc");
+    enc.appendChild(crearAvatar(c.autor, 34, historiasDe(c.autor).length > 0, function () { irPerfil(c.autor); }));
+    const zona = el("div", "pub-usuario");
+    const nombre = el("strong", "enlace", c.autor);
+    nombre.onclick = function () { irPerfil(c.autor); };
+    zona.appendChild(nombre);
+    if (c.tipo === "reel") {
+        zona.appendChild(icono("camera-reels", "text-danger"));
+    }
+    zona.appendChild(el("span", "text-muted small text-nowrap", "• " + tiempo(c.fecha)));
+    if (!esDescargable(c)) {
+        const escudo = icono("shield-lock", "text-muted small");
+        escudo.title = "Descarga bloqueada por el creador";
+        zona.appendChild(escudo);
+    }
+    const seguirBtn = crearSeguirTexto(c.autor);
+    if (seguirBtn) {
+        zona.appendChild(el("span", "text-muted small", "•"));
+        zona.appendChild(seguirBtn);
+    }
+    enc.appendChild(zona);
+    return enc;
+}
+
+// Doble toque sobre la foto = me gusta, con el corazón grande en el centro.
+// En videos no se usa porque el doble clic del navegador abre la pantalla completa.
+function crearMediaDobleToque(c, darLike) {
+    const caja = el("div", "medio-caja");
+    caja.appendChild(crearMedia(c, "medio"));
+    protegerMedia(caja, c);
+    if (c.media !== "imagen" || c.youtube) {
+        return caja;
+    }
+    let ultimo = 0;
+    caja.addEventListener("click", function () {
+        const ahora = Date.now();
+        if (ahora - ultimo < 300) {
+            ultimo = 0;
+            darLike();
+            const corazon = icono("heart-fill", "corazon-grande");
+            caja.appendChild(corazon);
+            setTimeout(function () { corazon.remove(); }, 900);
+        } else {
+            ultimo = ahora;
+        }
+    });
+    return caja;
+}
+
+// Grados de separación: cuántos pasos hay entre yo y otro estudiante (BFS sobre el grafo)
+function crearGrado(u) {
+    const ruta = rutaConexion(activo, u);
+    const caja = el("div", "grado mt-2 enlace");
+    caja.title = "Ver en el mapa de tu red";
+    caja.onclick = function () { redSeleccion = u; mimostrar("red"); };
+    caja.appendChild(icono("diagram-3", "me-1"));
+    if (ruta.length === 0) {
+        caja.appendChild(document.createTextNode("Sin conexión con tu red todavía"));
+        return caja;
+    }
+    const pasos = ruta.length - 1;
+    caja.appendChild(el("strong", "", pasos === 1 ? "Conexión directa" : "A " + pasos + " pasos de ti"));
+    if (pasos > 1) {
+        caja.appendChild(el("span", "text-muted ms-1", "· " + ruta.join(" → ")));
+    }
+    return caja;
+}
+
+function crearPublicacion(c, enModal) {
+    const art = el("article", enModal ? "p-3" : "pub");
+
+    const enc = crearEncabezado(c);
+    if (c.autor === activo) {
+        const borrar = el("button", "btn btn-link text-dark ms-auto p-0");
+        borrar.type = "button";
+        borrar.title = "Eliminar";
+        borrar.appendChild(icono("trash"));
+        let confirmar = false;
+        borrar.onclick = function () {
+            if (!confirmar) {
+                confirmar = true;
+                borrar.className = "btn btn-sm btn-danger ms-auto";
+                borrar.textContent = "Confirmar";
+                return;
+            }
+            eliminarContenido(c.id);
+        };
+        enc.appendChild(borrar);
+    }
+    art.appendChild(enc);
+
+    const lista = el("div", "mb-1");
+    const comentario = crearEntradaComentario("Añade un comentario...", function () { comentar(c, comentario.entrada, lista); });
+    const acciones = crearAcciones(c, comentario.entrada);
+    art.appendChild(crearMediaDobleToque(c, acciones.darLike));
+    const pie = el("div");
+    pie.appendChild(acciones);
+    if (c.texto) {
+        const desc = el("div", "dato my-1");
+        desc.appendChild(el("strong", "", c.autor + " "));
+        desc.appendChild(document.createTextNode(c.texto));
+        pie.appendChild(desc);
+    }
+    dibujarComentarios(lista, c, false);
+    pie.appendChild(lista);
+    pie.appendChild(comentario.form);
+    art.appendChild(pie);
+    return art;
+}
+
+// ---------- Ventana emergente ----------
+
+function abrirOverlay(titulo, dibujar) {
+    document.getElementById("overlayTitulo").textContent = titulo;
+    overlayDibujar = dibujar;
+    divCuerpo.innerHTML = "";
+    dibujar(divCuerpo);
+    document.getElementById("overlay").classList.remove("d-none");
+}
+
+function cerrarOverlay() {
+    const estabaAbierto = overlayDibujar !== null;
+    overlayDibujar = null;
+    historia = null;
+    divCuerpo.innerHTML = "";
+    document.getElementById("overlay").classList.add("d-none");
+    // Al cerrar se redibuja la pantalla de atrás: lo que cambió adentro (guardar, me gusta, seguir) ya se ve
+    if (estabaAbierto && activo !== "") {
+        dibujarPantalla();
+        dibujarLateral();
+    }
+}
+
+function abrirContenido(id) {
+    abrirOverlay("Publicación", function (cuerpo) {
+        const c = buscarContenido(id);
+        if (c) {
+            cuerpo.appendChild(crearPublicacion(c, true));
+        }
+    });
+}
+
+// ---------- Historias: cada una se ve un tiempo y pasa sola a la siguiente ----------
+// Foto: 10 segundos. Video: lo que dure el video. Al terminar las de una persona,
+// siguen las de la próxima cuenta que sigues (el mismo orden de la fila de historias de Inicio).
+const DURACION_FOTO = 10000;
+const DURACION_YOUTUBE = 15000; // hasta que YouTube avise cuánto dura el video
+let historia = null;
+
+function autoresConHistorias() {
+    return [activo].concat(siguiendoDe(activo)).filter(function (u) {
+        return historiasDe(u).length > 0;
+    });
+}
+
+function historiaPausada() {
+    return document.hidden || Object.keys(historia.pausas).some(function (k) { return historia.pausas[k]; });
+}
+
+function pausarHistoria(motivo, pausar) {
+    if (!historia) return;
+    historia.pausas[motivo] = pausar;
+    historia.caja.classList.toggle("pausada", historiaPausada());
+}
+
+function avanceHistoria(t) {
+    const h = historia;
+    if (!h || !document.body.contains(h.barra)) {
+        return; // se cerró o se abrió otra cosa
+    }
+    const dt = t - h.ultimo;
+    h.ultimo = t;
+    if (h.video) {
+        // Algunos videos (webm grabados) no dicen su duración: entonces solo se espera a que termine
+        if (isFinite(h.video.duration) && h.video.duration > 0) {
+            h.duracion = h.video.duration * 1000;
+        } else {
+            h.duracion = Math.max(h.duracion, h.video.currentTime * 1000 + 1000);
+        }
+        h.transcurrido = h.video.currentTime * 1000;
+    } else if (h.ytTiempo !== null) {
+        h.transcurrido = h.ytTiempo;
+    } else if (!historiaPausada()) {
+        h.transcurrido += dt;
+    }
+    const resto = Math.max(0, 1 - h.transcurrido / h.duracion);
+    h.barra.style.width = (resto * 100) + "%";
+    // El video avanza con su evento "ended"; la foto, al acabarse la barra
+    if (!h.video && h.ytTiempo === null && h.transcurrido >= h.duracion) {
+        siguienteHistoria();
+        return;
+    }
+    requestAnimationFrame(avanceHistoria);
+}
+
+function siguienteHistoria() {
+    if (!historia) return;
+    const u = historia.u;
+    const i = historia.i;
+    if (i + 1 < historiasDe(u).length) {
+        mostrarHistoria(u, i + 1);
+        return;
+    }
+    const autores = autoresConHistorias();
+    const k = autores.indexOf(u);
+    if (k !== -1 && k + 1 < autores.length) {
+        mostrarHistoria(autores[k + 1], 0);
+    } else {
+        cerrarOverlay();
+    }
+}
+
+function anteriorHistoria() {
+    if (!historia) return;
+    const u = historia.u;
+    const i = historia.i;
+    if (i > 0) {
+        mostrarHistoria(u, i - 1);
+        return;
+    }
+    const autores = autoresConHistorias();
+    const k = autores.indexOf(u);
+    if (k > 0) {
+        mostrarHistoria(autores[k - 1], historiasDe(autores[k - 1]).length - 1);
+    } else {
+        historia.id = "";
+        mostrarHistoria(u, 0); // es la primera: vuelve a empezar
+    }
+}
+
+// YouTube avisa la duración, el segundo actual y cuándo termina el video
+window.addEventListener("message", function (e) {
+    if (!historia || !historia.yt || e.source !== historia.yt.contentWindow) return;
+    let d;
+    try { d = typeof e.data === "string" ? JSON.parse(e.data) : e.data; } catch (error) { return; }
+    const info = d && d.info;
+    if (!info) return;
+    if (info.duration) historia.duracion = info.duration * 1000;
+    if (typeof info.currentTime === "number") historia.ytTiempo = info.currentTime * 1000;
+    if (info.playerState === 0) siguienteHistoria();
+});
+
+function mostrarHistoria(u, i) {
+    abrirOverlay("Historia de " + u, function (cuerpo) {
+        const lista = historiasDe(u);
+        if (lista.length === 0) {
+            historia = null;
+            cuerpo.appendChild(el("p", "p-3 mb-0 text-muted", "Esta historia ya no está disponible."));
+            return;
+        }
+        i = Math.min(i, lista.length - 1);
+        const c = lista[i];
+        // Si solo se redibuja la misma historia (por ejemplo, al dar me gusta) no se reinicia el tiempo
+        const misma = historia !== null && historia.id === c.id;
+        historia = {
+            u: u, i: i, id: c.id, pausas: {}, video: null, yt: null, ytTiempo: null, ultimo: performance.now(),
+            transcurrido: misma ? historia.transcurrido : 0,
+            duracion: misma ? historia.duracion : (c.youtube ? DURACION_YOUTUBE : DURACION_FOTO),
+            caja: cuerpo
+        };
+        const h = historia;
+        const barras = el("div", "barras-historia");
+        lista.forEach(function (x, k) {
+            const barra = el("div", "barra-h");
+            const relleno = el("span");
+            relleno.style.width = k < i ? "0%" : "100%"; // las vistas ya se acabaron
+            barra.appendChild(relleno);
+            barras.appendChild(barra);
+            if (k === i) h.barra = relleno;
+        });
+        cuerpo.appendChild(barras);
+        const enc = crearEncabezado(c);
+        enc.classList.add("px-3");
+        cuerpo.appendChild(enc);
+        const media = crearMedia(c, "medio");
+        if (c.youtube) {
+            h.yt = media.querySelector("iframe");
+            h.yt.src += "&enablejsapi=1&autoplay=1&mute=1&origin=" + encodeURIComponent(location.origin);
+            h.yt.addEventListener("load", function () {
+                h.yt.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "*");
+            });
+        } else if (c.media === "video") {
+            h.video = media;
+            media.autoplay = true;
+            media.loop = false;
+            media.addEventListener("loadedmetadata", function () {
+                if (misma) media.currentTime = h.transcurrido / 1000;
+            });
+            media.addEventListener("ended", function () {
+                if (historia === h) siguienteHistoria();
+            });
+            // Si el video no carga, cuenta como foto (10 s) para no quedarse trabado
+            media.addEventListener("error", function () { h.video = null; });
+            media.play().catch(function () {
+                media.muted = true; // el navegador no deja reproducir con sonido sin tocar antes
+                media.play().catch(function () {});
+            });
+        } else {
+            // Mantener presionada la foto la pausa, como en Instagram
+            media.addEventListener("pointerdown", function () { pausarHistoria("tocar", true); });
+            ["pointerup", "pointerleave", "pointercancel"].forEach(function (ev) {
+                media.addEventListener(ev, function () { pausarHistoria("tocar", false); });
+            });
+        }
+        cuerpo.appendChild(media);
+        const pie = el("div", "px-3");
+        if (c.texto) {
+            pie.appendChild(el("p", "pt-2 mb-0 dato", c.texto));
+        }
+        // Responder a la historia (queda como comentario de esa historia)
+        const respuesta = crearEntradaComentario("Responder a " + u + "...", function () {
+            const texto = respuesta.entrada.value.trim();
+            if (texto === "") {
+                return;
+            }
+            c.comentarios.push({ autor: activo, texto: texto, fecha: Date.now() });
+            notificar(c.autor, "respuesta", c.id, texto);
+            respuesta.entrada.value = "";
+            guardar();
+            mostrarMensaje("Respuesta enviada a " + u + ".");
+        });
+        if (u !== activo) {
+            pie.appendChild(respuesta.form);
+        }
+        // Mientras escribe una respuesta, la historia espera
+        respuesta.entrada.addEventListener("focus", function () { pausarHistoria("escribir", true); });
+        respuesta.entrada.addEventListener("blur", function () { pausarHistoria("escribir", false); });
+        pie.appendChild(crearAcciones(c, respuesta.entrada));
+        cuerpo.appendChild(pie);
+        const botones = el("div", "d-flex gap-2 px-3 pb-3 pt-2");
+        botones.appendChild(boton("Anterior", "btn-light", anteriorHistoria));
+        botones.appendChild(boton("Siguiente", "btn-danger", siguienteHistoria));
+        cuerpo.appendChild(botones);
+        requestAnimationFrame(avanceHistoria);
+    });
+}
+
+function abrirHistorias(u) {
+    if (historiasDe(u).length > 0) {
+        mostrarHistoria(u, 0);
+    }
+}
+
+function abrirLista(u, tipo) {
+    if (!puedeVer(activo, u)) {
+        mostrarMensaje("Esta cuenta es privada.", true);
+        return;
+    }
+    abrirOverlay(tipo === "seguidores" ? "Seguidores de " + u : "Seguidos por " + u, function (cuerpo) {
+        const lista = tipo === "seguidores" ? seguidoresDe(u) : siguiendoDe(u);
+        const caja = el("div", "px-3 py-2");
+        if (lista.length === 0) {
+            caja.appendChild(el("p", "text-muted my-3", "Todavía no hay nadie en esta lista."));
+        }
+        lista.forEach(function (x) {
+            caja.appendChild(crearFila(x, relacionConmigo(x), function (botones) {
+                if (x !== activo) {
+                    botones.appendChild(crearBotonSeguir(x));
+                }
+            }));
+        });
+        cuerpo.appendChild(caja);
+    });
+}
+
+function mimenu() {
+    abrirOverlay("Menú", function (cuerpo) {
+        const lista = el("div", "p-2 d-grid gap-1");
+        const opcion = function (nombreIcono, texto, accion, clase) {
+            const b = el("button", "btn text-start " + (clase || "btn-light"));
+            b.type = "button";
+            b.appendChild(icono(nombreIcono, "me-2"));
+            b.appendChild(document.createTextNode(texto));
+            b.onclick = accion;
+            lista.appendChild(b);
+        };
+        const titulo = function (texto) {
+            lista.appendChild(el("div", "small fw-bold text-muted px-2 pt-2", texto));
+        };
+        if (activo !== "") {
+            const privada = esPrivada(activo);
+            titulo("Configuración");
+            opcion("pencil-square", "Editar mi perfil", function () { cerrarOverlay(); mieditar(); });
+            opcion(privada ? "unlock" : "lock", privada ? "Cambiar a cuenta pública" : "Cambiar a cuenta privada", micambiarprivacidad);
+            lista.appendChild(el("div", "small text-muted px-2 pb-1", privada
+                ? "Tu cuenta es privada: solo tus seguidores aceptados ven tus publicaciones."
+                : "Tu cuenta es pública: cualquier estudiante puede ver tus publicaciones."));
+            const noti = estadoNotificaciones();
+            opcion(noti === "granted" ? "bell-fill" : "bell", noti === "granted" ? "Notificaciones activadas" : "Activar notificaciones de mensajes",
+                function () { cerrarOverlay(); if (noti === "granted") { sonarMensaje(); mostrarMensaje("Las notificaciones ya están activadas (así suena un mensaje nuevo)."); } else { miactivarnotificaciones(); } });
+            lista.appendChild(el("div", "small text-muted px-2 pb-1", noti === "granted"
+                ? "Te avisamos con sonido y notificación cuando alguien te escribe."
+                : noti === "denied" ? "Bloqueadas en este navegador: actívalas en el candado 🔒 de la dirección."
+                : noti === "no" ? "Este navegador no las permite aquí; dentro de la página igual suena y aparece el aviso."
+                : "Suena y aparece un aviso aunque estés en otra pestaña o aplicación."));
+        }
+        titulo("Proyecto");
+        opcion("diagram-3", "Panel técnico (cómo se usa el grafo)", function () { cerrarOverlay(); mimostrar("tecnico"); });
+        if (!EN_LINEA) {
+            opcion("stars", "Cargar ejemplo", function () { cerrarOverlay(); miejemplo(); });
+        }
+        opcion("terminal", "imprimirGrafo()", miimprimir);
+        if (!EN_LINEA) {
+            opcion("trash", "Borrar todo", mireiniciar, "btn-outline-danger");
+        }
+        lista.appendChild(el("div", "small text-muted px-2 pt-1", EN_LINEA
+            ? "🟢 En línea: los datos se guardan en Supabase y se ven en todos tus aparatos."
+            : "Modo local: los datos se guardan solo en este navegador."));
+        lista.appendChild(el("div", "border-top my-1"));
+        opcion("box-arrow-right", "Cerrar sesión", function () { cerrarOverlay(); micerrarsesion(); });
+        cuerpo.appendChild(lista);
+    });
+}
+
+// ---------- Dibujo de cada pantalla ----------
+
+function bienvenida() {
+    const c = estadoVacio("people", "Bienvenido a Red Social", "Cree una cuenta o pruebe con datos de ejemplo.");
+    const botones = el("div", "d-flex justify-content-center gap-2 mt-3");
+    botones.appendChild(boton("Crear cuenta", "btn-danger", mimostrarcuenta));
+    botones.appendChild(boton("Cargar ejemplo", "btn-light", miejemplo));
+    c.appendChild(botones);
+    return c;
+}
+
+function dibujarInicio() {
+    const divHistorias = document.getElementById("historias");
+    const divFeed = document.getElementById("feed");
+    divHistorias.innerHTML = "";
+    divFeed.innerHTML = "";
+    divHistorias.classList.add("d-none");
+    if (activo === "") {
+        divFeed.appendChild(bienvenida());
+        return;
+    }
+    const autores = autoresConHistorias();
+    divHistorias.classList.toggle("d-none", autores.length === 0);
+    autores.forEach(function (u) {
+        const caja = el("div", "text-center flex-shrink-0");
+        caja.style.width = "70px";
+        caja.appendChild(crearAvatar(u, 56, true, function () { abrirHistorias(u); }));
+        caja.appendChild(el("div", "small text-truncate", u));
+        divHistorias.appendChild(caja);
+    });
+
+    const lista = contenidos.filter(function (c) {
+        return c.tipo === "publicacion" && (c.autor === activo || loSigue(activo, c.autor));
+    }).sort(masNuevo);
+    if (lista.length === 0) {
+        divFeed.appendChild(estadoVacio("camera", "Todavía no hay publicaciones", "Siga a otros estudiantes o suba la suya desde Crear."));
+    }
+    lista.forEach(function (c) {
+        divFeed.appendChild(crearPublicacion(c, false));
+    });
+}
+
+function pintarSugerencias(caja, limite) {
+    caja.innerHTML = "";
+    const lista = activo === "" ? [] : sugerencias().slice(0, limite);
+    if (lista.length === 0) {
+        caja.appendChild(el("p", "small text-muted", "No hay sugerencias por ahora."));
+    }
+    lista.forEach(function (s) {
+        const nombres = s.comunes.map(function (x) { return estudiantes[x].nombre; }).join(", ");
+        caja.appendChild(crearFila(s.usuario, "Seguido por " + nombres, function (botones) {
+            botones.appendChild(crearBotonSeguir(s.usuario));
+        }));
+    });
+}
+
+function dibujarBuscar() {
+    const caja = document.getElementById("busqueda");
+    caja.innerHTML = "";
+    const q = txtBuscar.value.trim().toLowerCase();
+    if (q !== "") {
+        const lista = Object.keys(estudiantes).filter(function (u) {
+            const e = estudiantes[u];
+            return (u + " " + e.nombre + " " + e.carrera + " " + e.bio).toLowerCase().indexOf(q) !== -1;
+        });
+        if (lista.length === 0) {
+            caja.appendChild(estadoVacio("search", "Sin resultados", "No se encontró ningún estudiante."));
+        }
+        lista.forEach(function (u) {
+            caja.appendChild(crearFila(u, relacionConmigo(u), function (botones) {
+                if (u !== activo) {
+                    botones.appendChild(crearBotonSeguir(u));
+                }
+            }));
+        });
+        return;
+    }
+    caja.appendChild(el("h6", "fw-bold", "Personas que quizás conozcas"));
+    const sug = el("div", "mb-4");
+    pintarSugerencias(sug, 10);
+    caja.appendChild(sug);
+    caja.appendChild(el("h6", "fw-bold", "Explorar"));
+    const publicas = contenidos.filter(function (c) {
+        return c.tipo !== "historia" && !esPrivada(c.autor) && c.autor !== activo;
+    }).sort(masNuevo).slice(0, 18);
+    caja.appendChild(publicas.length === 0 ? el("p", "small text-muted", "No hay publicaciones públicas para explorar.") : crearGrilla(publicas));
+}
+
+function dibujarReels() {
+    const divReels = document.getElementById("reels");
+    divReels.innerHTML = "";
+    const lista = contenidos.filter(function (c) {
+        return c.tipo === "reel" && puedeVer(activo, c.autor);
+    }).sort(masNuevo);
+    if (lista.length === 0) {
+        divReels.appendChild(estadoVacio("camera-reels", "No hay reels todavía", "Suba uno desde Crear."));
+    }
+    lista.forEach(function (c) {
+        const fila = el("div", "reel");
+        const columna = el("div", "w-100");
+        columna.style.maxWidth = "420px";
+        columna.appendChild(crearPublicacion(c, false));
+        fila.appendChild(columna);
+        divReels.appendChild(fila);
+    });
+}
+
+function dibujarSolicitudes() {
+    const caja = document.getElementById("solicitudes");
+    caja.innerHTML = "";
+    caja.appendChild(el("h5", "fw-bold mb-3", "Notificaciones"));
+    if (activo === "") {
+        caja.appendChild(el("p", "text-muted", "Inicie sesión."));
+        return;
+    }
+    const de = solicitudes.filter(function (s) { return s.para === activo; }).map(function (s) { return s.de; });
+    const para = solicitudes.filter(function (s) { return s.de === activo; }).map(function (s) { return s.para; });
+    if (de.length > 0) {
+        caja.appendChild(el("h6", "fw-bold", "Solicitudes de seguimiento (" + de.length + ")"));
+        de.forEach(function (u) {
+            caja.appendChild(crearFila(u, "", function (botones) {
+                botones.appendChild(boton("Confirmar", "btn-danger fw-semibold", function () { miaceptar(u); }));
+                botones.appendChild(boton("Eliminar", "btn-light fw-semibold", function () { mirechazar(u); }));
+            }));
+        });
+    }
+
+    // Actividad: me gusta, comentarios, nuevos seguidores... (las nuevas resaltadas)
+    caja.appendChild(el("h6", "fw-bold" + (de.length > 0 ? " mt-4" : ""), "Actividad"));
+    const lista = notificaciones.filter(function (n) {
+        return n.para === activo && estudiantes[n.de] !== undefined;
+    }).sort(masNuevo);
+    if (lista.length === 0) {
+        caja.appendChild(estadoVacio("heart", "Sin actividad todavía", "Aquí verás quién te sigue, le da me gusta o comenta tus publicaciones."));
+    }
+    lista.forEach(function (n) {
+        const fila = el("div", "fila aviso-fila" + (n.leida ? "" : " no-leida"));
+        fila.appendChild(crearAvatar(n.de, 44, false, function () { irPerfil(n.de); }));
+        const texto = el("div", "flex-grow-1 small dato");
+        const nombre = el("strong", "enlace", n.de);
+        nombre.onclick = function () { irPerfil(n.de); };
+        texto.appendChild(nombre);
+        texto.appendChild(document.createTextNode(" " + TEXTOS_AVISO[n.tipo] + (n.texto ? "\"" + n.texto + "\"" : "") + " "));
+        texto.appendChild(el("span", "text-muted text-nowrap", tiempo(n.fecha)));
+        fila.appendChild(texto);
+        const c = n.contenido ? buscarContenido(n.contenido) : null;
+        if (c) {
+            const mini = crearMiniatura(c);
+            mini.classList.add("mini-aviso");
+            fila.appendChild(mini);
+        } else if (n.tipo === "seguir" && !loSigue(activo, n.de)) {
+            const b = el("div", "d-flex");
+            b.appendChild(crearBotonSeguir(n.de));
+            fila.appendChild(b);
+        }
+        caja.appendChild(fila);
+    });
+    // Al verlas quedan leídas (el resaltado se mantiene hasta salir de la pantalla)
+    let cambio = false;
+    lista.forEach(function (n) {
+        if (!n.leida) {
+            n.leida = true;
+            cambio = true;
+        }
+    });
+    if (cambio) {
+        guardar();
+        actualizarBadge();
+    }
+    if (para.length > 0) {
+        caja.appendChild(el("h6", "fw-bold mt-4", "Solicitudes que enviaste (" + para.length + ")"));
+    }
+    para.forEach(function (u) {
+        caja.appendChild(crearFila(u, "", function (botones) {
+            botones.appendChild(boton("Cancelar", "btn-light fw-semibold", function () { alternarSeguimiento(u); }));
+        }));
+    });
+}
+
+function crearContador(n, texto, accion) {
+    const c = el(accion ? "button" : "span", accion ? "btn btn-link text-dark text-decoration-none p-0" : "");
+    if (accion) {
+        c.type = "button";
+        c.onclick = accion;
+    }
+    c.appendChild(el("strong", "", n));
+    c.appendChild(document.createTextNode(" " + texto));
+    return c;
+}
+
+function dibujarPerfil() {
+    const divPerfil = document.getElementById("perfil");
+    divPerfil.innerHTML = "";
+    if (verPerfil === "" || estudiantes[verPerfil] === undefined) {
+        divPerfil.appendChild(estadoVacio("person-circle", "Sin perfil", "Inicie sesión o cree una cuenta."));
+        return;
+    }
+    const u = verPerfil;
+    const est = estudiantes[u];
+    const visible = puedeVer(activo, u);
+
+    const cabecera = el("div", "perfil-cab d-flex align-items-center mb-4 px-2");
+    cabecera.appendChild(crearAvatar(u, 90, historiasDe(u).length > 0, function () { abrirHistorias(u); }));
+    const info = el("div", "dato");
+    const fila = el("div", "d-flex flex-wrap align-items-center gap-2 mb-2");
+    fila.appendChild(el("span", "fs-4", u));
+    if (esPrivada(u)) {
+        fila.appendChild(icono("lock-fill", "text-muted"));
+    }
+    fila.appendChild(u === activo ? boton("Editar perfil", "btn-light fw-semibold", mieditar) : crearBotonSeguir(u));
+    if (u !== activo && activo !== "" && puedeEscribir(u)) {
+        fila.appendChild(boton("Mensaje", "btn-light fw-semibold", function () { abrirChat(u); }));
+    }
+    info.appendChild(fila);
+    const contadores = el("div", "contadores mb-2");
+    contadores.appendChild(crearContador(publicacionesDe(u).length, "publicaciones", null));
+    contadores.appendChild(crearContador(seguidoresDe(u).length, "seguidores", visible ? function () { abrirLista(u, "seguidores"); } : null));
+    contadores.appendChild(crearContador(siguiendoDe(u).length, "seguidos", visible ? function () { abrirLista(u, "seguidos"); } : null));
+    info.appendChild(contadores);
+    info.appendChild(el("div", "fw-bold", est.nombre));
+    info.appendChild(el("div", "text-muted", est.carrera + (est.bio !== "" ? " | " + est.bio : "")));
+    if (u !== activo && activo !== "") {
+        info.appendChild(crearGrado(u));
+    }
+    cabecera.appendChild(info);
+    divPerfil.appendChild(cabecera);
+
+    // Pestañas: en mi propio perfil también veo lo que guardé
+    if (u === activo) {
+        const pestanas = el("div", "pestanas");
+        [["publicaciones", "grid-3x3", "PUBLICACIONES"], ["guardados", "bookmark", "GUARDADOS"]].forEach(function (p) {
+            const b = el("button", "pestana" + (pestanaPerfil === p[0] ? " activo" : ""));
+            b.type = "button";
+            b.appendChild(icono(p[1], "me-1"));
+            b.appendChild(document.createTextNode(p[2]));
+            b.onclick = function () { pestanaPerfil = p[0]; dibujarPerfil(); };
+            pestanas.appendChild(b);
+        });
+        divPerfil.appendChild(pestanas);
+    }
+    const zona = el("div", u === activo ? "" : "border-top");
+    if (u === activo && pestanaPerfil === "guardados") {
+        const guardados = est.guardados.map(buscarContenido).filter(function (c) {
+            return c !== null && c.tipo !== "historia" && puedeVer(activo, c.autor);
+        });
+        zona.className = "pt-3";
+        zona.appendChild(guardados.length === 0
+            ? estadoVacio("bookmark", "Nada guardado todavía", "Toque el marcador de una publicación para guardarla aquí.")
+            : crearGrilla(guardados));
+    } else if (!visible) {
+        zona.appendChild(estadoVacio("lock", "Esta cuenta es privada", estadoSeguimiento(activo, u) === "pendiente"
+            ? "Su solicitud está pendiente. Cuando la acepten podrá ver sus fotos y videos."
+            : "Siga esta cuenta para ver sus fotos, videos e historias."));
+    } else if (publicacionesDe(u).length === 0) {
+        zona.appendChild(estadoVacio("camera", u === activo ? "Todavía no ha publicado nada" : "Este usuario no ha publicado nada",
+            u === activo ? "Use Crear para subir su primera foto o video." : ""));
+    } else {
+        zona.className = u === activo ? "pt-3" : "border-top pt-3";
+        zona.appendChild(crearGrilla(publicacionesDe(u)));
+    }
+    divPerfil.appendChild(zona);
+}
+
+// ---------- Chat ----------
+// Puedo escribirle a quien sigo (adyacentes de "sigue:yo" en el grafo) y responderle a quien ya me escribió.
+
+function conversacion(u) {
+    return mensajes.filter(function (m) {
+        return (m.de === activo && m.para === u) || (m.de === u && m.para === activo);
+    }).sort(function (a, b) { return a.fecha - b.fecha; });
+}
+
+function puedeEscribir(u) {
+    return estudiantes[u] !== undefined && u !== activo && (loSigue(activo, u) || conversacion(u).length > 0);
+}
+
+function contactosChat() {
+    const lista = siguiendoDe(activo).slice();
+    mensajes.forEach(function (m) {
+        const otro = m.de === activo ? m.para : m.para === activo ? m.de : "";
+        if (otro !== "" && estudiantes[otro] && lista.indexOf(otro) === -1) {
+            lista.push(otro);
+        }
+    });
+    return lista;
+}
+
+function horaCorta(fecha) {
+    return new Date(fecha).toLocaleTimeString("es-HN", { hour: "numeric", minute: "2-digit" });
+}
+
+function diaChat(fecha) {
+    const d = new Date(fecha);
+    const hoy = new Date();
+    const ayer = new Date(Date.now() - 86400000);
+    if (d.toDateString() === hoy.toDateString()) return "Hoy";
+    if (d.toDateString() === ayer.toDateString()) return "Ayer";
+    return d.toLocaleDateString("es-HN", { day: "numeric", month: "long", year: "numeric" });
+}
+
+function michat() {
+    chatCon = "";
+    mimostrar("chat");
+}
+
+function abrirChat(u) {
+    cerrarOverlay();
+    chatCon = u;
+    mimostrar("chat");
+}
+
+let filtroChat = "";
+
+function dibujarChat() {
+    const caja = document.getElementById("chat");
+    // Si llega un mensaje mientras escribo, no se pierde lo que estaba escribiendo
+    const anterior = caja.querySelector(".chat-escribir input");
+    const borrador = anterior && anterior.dataset.con === chatCon ? anterior.value : "";
+    const conFoco = anterior !== null && document.activeElement === anterior;
+    caja.innerHTML = "";
+    if (borrador !== "" || conFoco) {
+        setTimeout(function () {
+            const nueva = caja.querySelector(".chat-escribir input");
+            if (!nueva) return;
+            if (nueva.value === "") nueva.value = borrador;
+            nueva.dispatchEvent(new Event("input"));
+            if (conFoco) nueva.focus();
+        });
+    }
+    if (activo === "") return;
+    if (chatCon !== "" && puedeEscribir(chatCon)) {
+        dibujarConversacion(caja, chatCon);
+        return;
+    }
+    chatCon = "";
+    const enc = el("div", "chat-enc");
+    enc.appendChild(el("span", "titulo", activo));
+    caja.appendChild(enc);
+    if (estadoNotificaciones() === "default") {
+        const pedir = el("div", "chat-permiso");
+        pedir.appendChild(icono("bell", "fs-4 text-danger"));
+        pedir.appendChild(el("div", "flex-grow-1 small", "Activa las notificaciones para enterarte cuando te respondan, aunque estés haciendo otra cosa."));
+        pedir.appendChild(boton("Activar", "btn-danger btn-sm", miactivarnotificaciones));
+        caja.appendChild(pedir);
+    }
+
+    const contactos = contactosChat();
+    if (contactos.length === 0) {
+        const vacio = el("div", "chat-lista");
+        vacio.appendChild(estadoVacio("chat-dots", "Todavía no tienes con quién hablar", "Sigue a alguien y aparecerá aquí para que le escribas."));
+        caja.appendChild(vacio);
+        return;
+    }
+    const buscar = el("div", "chat-buscar");
+    buscar.appendChild(icono("search"));
+    const entrada = el("input");
+    entrada.type = "text";
+    entrada.placeholder = "Buscar";
+    entrada.value = filtroChat;
+    buscar.appendChild(entrada);
+    caja.appendChild(buscar);
+
+    const lista = el("div", "chat-lista");
+    caja.appendChild(lista);
+    const pintar = function () {
+        lista.innerHTML = "";
+        const f = filtroChat.trim().toLowerCase();
+        const visibles = contactos.filter(function (u) {
+            return f === "" || u.toLowerCase().indexOf(f) !== -1 || estudiantes[u].nombre.toLowerCase().indexOf(f) !== -1;
+        });
+        // Primero los chats con mensajes (el más reciente arriba); después los demás que sigo
+        const conMensajes = visibles.filter(function (u) { return conversacion(u).length > 0; }).sort(function (a, b) {
+            const ca = conversacion(a);
+            const cb = conversacion(b);
+            return cb[cb.length - 1].fecha - ca[ca.length - 1].fecha;
+        });
+        const sinMensajes = visibles.filter(function (u) { return conversacion(u).length === 0; }).sort();
+        if (conMensajes.length > 0) {
+            lista.appendChild(el("div", "chat-seccion", "Mensajes"));
+            conMensajes.forEach(function (u) { lista.appendChild(filaChat(u)); });
+        }
+        if (sinMensajes.length > 0) {
+            lista.appendChild(el("div", "chat-seccion", "Personas que sigues"));
+            sinMensajes.forEach(function (u) { lista.appendChild(filaChat(u)); });
+        }
+        if (visibles.length === 0) {
+            lista.appendChild(el("p", "text-muted text-center my-4", "No se encontró a nadie."));
+        }
+    };
+    entrada.oninput = function () { filtroChat = entrada.value; pintar(); };
+    pintar();
+}
+
+function filaChat(u) {
+    const conv = conversacion(u);
+    const ultimo = conv[conv.length - 1];
+    const sinLeer = conv.filter(function (m) { return m.para === activo && !m.leido; }).length;
+    const fila = el("div", "chat-contacto" + (sinLeer > 0 ? " no-leido" : ""));
+    fila.onclick = function () { abrirChat(u); };
+    fila.appendChild(crearAvatar(u, 52, false));
+    const info = el("div", "info");
+    info.appendChild(el("div", "fw-semibold text-truncate", estudiantes[u].nombre));
+    info.appendChild(el("div", "resumen", ultimo
+        ? (ultimo.de === activo ? "Tú: " : "") + ultimo.texto
+        : "@" + u + " · Toca para escribirle"));
+    fila.appendChild(info);
+    if (ultimo) {
+        const lado = el("div", "lado");
+        lado.appendChild(el("span", sinLeer > 0 ? "text-danger fw-semibold" : "", tiempo(ultimo.fecha)));
+        if (sinLeer > 0) {
+            lado.appendChild(el("span", "chat-num", String(sinLeer)));
+        }
+        fila.appendChild(lado);
+    }
+    return fila;
+}
+
+function dibujarConversacion(caja, u) {
+    // Al abrirla (y estar a la vista), lo que me mandó queda leído
+    let cambio = false;
+    mensajes.forEach(function (m) {
+        if (m.de === u && m.para === activo && !m.leido && document.visibilityState === "visible") {
+            m.leido = true;
+            cambio = true;
+        }
+    });
+    if (cambio) {
+        guardar();
+        actualizarBadge();
+    }
+
+    const enc = el("div", "chat-enc");
+    const volver = el("button", "chat-volver");
+    volver.type = "button";
+    volver.title = "Volver";
+    volver.appendChild(icono("arrow-left"));
+    volver.onclick = function () { chatCon = ""; dibujarChat(); };
+    enc.appendChild(volver);
+    enc.appendChild(crearAvatar(u, 40, false, function () { irPerfil(u); }));
+    const quien = el("div", "flex-grow-1 dato enlace");
+    quien.onclick = function () { irPerfil(u); };
+    quien.appendChild(el("div", "fw-bold", estudiantes[u].nombre));
+    quien.appendChild(el("div", "small text-muted", "@" + u));
+    enc.appendChild(quien);
+    caja.appendChild(enc);
+
+    const zona = el("div", "chat-mensajes");
+    caja.appendChild(zona);
+    const conv = conversacion(u);
+    if (conv.length === 0) {
+        const inicio = el("div", "text-center text-muted my-auto px-3");
+        inicio.appendChild(crearAvatar(u, 80, false));
+        inicio.firstChild.style.margin = "0 auto 10px";
+        inicio.appendChild(el("div", "fw-semibold text-dark", estudiantes[u].nombre));
+        inicio.appendChild(el("div", "small", "Escríbele el primer mensaje a @" + u + "."));
+        zona.appendChild(inicio);
+    }
+    let diaAnterior = "";
+    conv.forEach(function (m, k) {
+        const dia = diaChat(m.fecha);
+        if (dia !== diaAnterior) {
+            zona.appendChild(el("div", "chat-dia", dia));
+            diaAnterior = dia;
+        }
+        const mia = m.de === activo;
+        const b = el("div", "burbuja " + (mia ? "mia" : "suya") + (m.nueva ? " nueva" : ""));
+        delete m.nueva;
+        b.appendChild(document.createTextNode(m.texto));
+        const hora = el("span", "hora", horaCorta(m.fecha));
+        if (mia) {
+            // Palomitas: una = enviado, dos = ya lo leyó
+            hora.appendChild(icono(m.leido ? "check2-all" : "check2"));
+            hora.title = m.leido ? "Leído" : "Enviado";
+        }
+        b.appendChild(hora);
+        zona.appendChild(b);
+    });
+
+    const form = el("form", "chat-escribir");
+    const entrada = el("input");
+    entrada.type = "text";
+    entrada.placeholder = "Escribe un mensaje...";
+    entrada.dataset.con = u;
+    entrada.enterKeyHint = "send";
+    entrada.maxLength = 1000;
+    entrada.autocomplete = "off";
+    const enviar = el("button");
+    enviar.type = "submit";
+    enviar.title = "Enviar";
+    enviar.disabled = true;
+    enviar.appendChild(icono("send-fill"));
+    entrada.oninput = function () { enviar.disabled = entrada.value.trim() === ""; };
+    form.onsubmit = function (e) {
+        e.preventDefault();
+        const texto = entrada.value.trim();
+        if (texto === "") return;
+        mensajes.push({ id: nuevoId("msg"), de: activo, para: u, texto: texto, fecha: Date.now(), leido: false, nueva: true });
+        entrada.value = "";
+        dibujarChat();
+        guardar();
+        const nueva = document.querySelector("#chat .chat-escribir input");
+        if (nueva) nueva.focus();
+    };
+    form.appendChild(entrada);
+    form.appendChild(enviar);
+    caja.appendChild(form);
+    zona.scrollTop = zona.scrollHeight;
+    if (window.matchMedia("(min-width: 768px)").matches) {
+        entrada.focus();
+    }
+}
+
+// ---------- Avisos de mensajes nuevos: sonido, aviso en pantalla y notificación del sistema ----------
+// Mientras la base de datos no exista, los mensajes "llegan" desde otra pestaña de este navegador
+// (evento storage). Con Supabase llegarán en tiempo real desde otros teléfonos, tablets y computadoras,
+// y se avisarán con estas mismas funciones.
+
+let registroSW = null;
+let audio = null;
+
+function prepararNotificaciones() {
+    if ("serviceWorker" in navigator && window.isSecureContext && registroSW === null) {
+        navigator.serviceWorker.register("sw.js").then(function (r) { registroSW = r; }).catch(function () {});
+    }
+    // El navegador solo deja sonar después de que la persona tocó algo: aquí se "despierta" el audio
+    if (audio === null && (window.AudioContext || window.webkitAudioContext)) {
+        audio = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audio && audio.state === "suspended") {
+        audio.resume().catch(function () {});
+    }
+}
+
+function estadoNotificaciones() {
+    if (!("Notification" in window) || !window.isSecureContext) return "no";
+    return Notification.permission; // "default", "granted" o "denied"
+}
+
+function miactivarnotificaciones() {
+    prepararNotificaciones();
+    const estado = estadoNotificaciones();
+    if (estado === "no") {
+        mostrarMensaje("Este navegador no permite notificaciones aquí. Funcionarán cuando la app esté publicada con https.", true);
+        return;
+    }
+    if (estado === "denied") {
+        mostrarMensaje("Las notificaciones están bloqueadas. Actívalas en el candado 🔒 junto a la dirección de la página.", true);
+        return;
+    }
+    Notification.requestPermission().then(function (p) {
+        actualizarTodo();
+        if (p === "granted") {
+            mostrarMensaje("Listo: te avisaremos cuando te escriban.");
+            sonarMensaje();
+        } else {
+            mostrarMensaje("No se activaron las notificaciones.", true);
+        }
+    });
+}
+
+// Sonido corto de dos tonos, hecho con el navegador (no necesita archivo de audio)
+function sonarMensaje() {
+    if (!audio) return;
+    if (audio.state === "suspended") audio.resume().catch(function () {});
+    const t = audio.currentTime;
+    [[880, 0], [1320, 0.12]].forEach(function (n) {
+        const osc = audio.createOscillator();
+        const vol = audio.createGain();
+        osc.type = "sine";
+        osc.frequency.value = n[0];
+        vol.gain.setValueAtTime(0.0001, t + n[1]);
+        vol.gain.exponentialRampToValueAtTime(0.25, t + n[1] + 0.02);
+        vol.gain.exponentialRampToValueAtTime(0.0001, t + n[1] + 0.25);
+        osc.connect(vol).connect(audio.destination);
+        osc.start(t + n[1]);
+        osc.stop(t + n[1] + 0.3);
+    });
+}
+
+function viendoChat(u) {
+    return pantalla === "chat" && chatCon === u && document.visibilityState === "visible";
+}
+
+function avisarMensaje(m) {
+    sonarMensaje();
+    if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+    if (viendoChat(m.de)) {
+        return; // ya lo está viendo: solo suena, como en WhatsApp
+    }
+    const est = estudiantes[m.de];
+    const titulo = est ? est.nombre + " (@" + m.de + ")" : m.de;
+    // Aviso dentro de la página (arriba), tocándolo se abre el chat
+    mostrarAvisoChat(m, titulo);
+    // Notificación del sistema si la página no está a la vista
+    if (estadoNotificaciones() === "granted" && (document.hidden || !document.hasFocus())) {
+        const opciones = { body: m.texto, icon: "icono.png", badge: "icono.png", tag: "chat-" + m.de, renotify: true, data: { de: m.de } };
+        if (registroSW && registroSW.showNotification) {
+            registroSW.showNotification(titulo, opciones).catch(function () {});
+        } else {
+            try {
+                const n = new Notification(titulo, opciones);
+                n.onclick = function () { window.focus(); abrirChat(m.de); n.close(); };
+            } catch (e) {
+            }
+        }
+    }
+}
+
+function mostrarAvisoChat(m, titulo) {
+    let caja = document.getElementById("avisoChat");
+    if (caja) caja.remove();
+    caja = el("div", "aviso-chat");
+    caja.id = "avisoChat";
+    caja.setAttribute("role", "status");
+    caja.appendChild(crearAvatar(m.de, 42, false));
+    const texto = el("div", "info");
+    texto.appendChild(el("div", "fw-bold text-truncate", titulo));
+    texto.appendChild(el("div", "text-truncate", m.texto));
+    caja.appendChild(texto);
+    caja.appendChild(icono("chat-dots-fill", "text-danger fs-5"));
+    caja.onclick = function () { caja.remove(); abrirChat(m.de); };
+    document.body.appendChild(caja);
+    setTimeout(function () { if (caja.isConnected) caja.classList.add("saliendo"); }, 4500);
+    setTimeout(function () { caja.remove(); }, 5000);
+}
+
+// Otra pestaña guardó cambios: se recargan los datos sin cambiar la sesión de esta pestaña
+window.addEventListener("storage", function (e) {
+    if (EN_LINEA || e.key !== CLAVE || e.newValue === null) return;
+    const yo = activo;
+    const vistos = {};
+    mensajes.forEach(function (m) { vistos[m.id || (m.de + m.fecha)] = true; });
+    cargar();
+    activo = estudiantes[yo] ? yo : "";
+    if (activo === "") {
+        actualizarTodo();
+        return;
+    }
+    const nuevos = mensajes.filter(function (m) {
+        return m.para === activo && !m.leido && !vistos[m.id || (m.de + m.fecha)];
+    });
+    // Solo se redibuja lo que puede cambiar, para no borrar lo que la persona esté escribiendo en otra parte
+    if (pantalla === "chat" || pantalla === "solicitudes") {
+        dibujarPantalla();
+    }
+    actualizarBadge();
+    nuevos.forEach(avisarMensaje);
+});
+
+if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.addEventListener("message", function (e) {
+        if (e.data && e.data.abrirChat && activo !== "") abrirChat(e.data.abrirChat);
+    });
+}
+
+// Al volver a la pestaña, si se tiene abierta una conversación, sus mensajes quedan leídos
+document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible" && pantalla === "chat" && activo !== "") {
+        dibujarChat();
+        actualizarBadge();
+    }
+});
+
+// El primer toque en la página habilita el sonido
+document.addEventListener("pointerdown", function () {
+    if (audio === null || audio.state === "suspended") prepararNotificaciones();
+});
+
+// ---------- Mapa de la red: dibujo del grafo ----------
+// Vértices = estudiantes, aristas = "A sigue a B" leídas con siguiendoDe (adyacentes de "sigue:A").
+let redSeleccion = "";
+let posicionesRed = {};
+let animacionRed = 0;
+const ESTILO_NODO = {
+    yo: ["#dc3545", 4, ""],
+    amigos: ["#f08a96", 3, ""],
+    sigo: ["#262626", 2.5, ""],
+    meSigue: ["#9a9a9a", 2.5, "4 3"],
+    otro: ["#dbdbdb", 2, ""]
+};
+
+function svg(etiqueta, atributos, padre) {
+    const e = document.createElementNS("http://www.w3.org/2000/svg", etiqueta);
+    Object.keys(atributos).forEach(function (k) { e.setAttribute(k, atributos[k]); });
+    if (padre) {
+        padre.appendChild(e);
+    }
+    return e;
+}
+
+function relacionCon(u) {
+    if (u === activo) return "yo";
+    const sigo = loSigue(activo, u);
+    const meSigue = loSigue(u, activo);
+    if (sigo && meSigue) return "amigos";
+    if (sigo) return "sigo";
+    if (meSigue) return "meSigue";
+    return "otro";
+}
+
+// Una línea por pareja; ab = a sigue a b, ba = b sigue a a.
+// Solo se muestran si puedo ver la cuenta de alguno de los dos (las privadas no revelan sus listas).
+function aristasRed() {
+    const pares = {};
+    Object.keys(estudiantes).forEach(function (a) {
+        siguiendoDe(a).forEach(function (b) {
+            if (!puedeVer(activo, a) && !puedeVer(activo, b)) {
+                return;
+            }
+            const x = a < b ? a : b;
+            const y = a < b ? b : a;
+            const k = x + "|" + y;
+            pares[k] = pares[k] || { a: x, b: y, ab: false, ba: false };
+            if (a === x) {
+                pares[k].ab = true;
+            } else {
+                pares[k].ba = true;
+            }
+        });
+    });
+    return Object.keys(pares).map(function (k) { return pares[k]; });
+}
+
+function dibujarEstadisticas(aristas) {
+    const caja = document.getElementById("redEstadisticas");
+    caja.innerHTML = "";
+    const otros = Object.keys(estudiantes).filter(function (u) { return u !== activo; });
+    const datos = [
+        [Object.keys(estudiantes).length, "Estudiantes"],
+        [aristas.reduce(function (t, e) { return t + (e.ab ? 1 : 0) + (e.ba ? 1 : 0); }, 0), "Conexiones"],
+        [otros.filter(function (u) { return relacionCon(u) === "amigos"; }).length, "Amigos"],
+        [otros.filter(function (u) { return rutaConexion(activo, u).length > 0; }).length, "A tu alcance"]
+    ];
+    datos.forEach(function (d) {
+        const s = el("div", "stat");
+        s.appendChild(el("strong", "", d[0]));
+        s.appendChild(el("span", "", d[1]));
+        caja.appendChild(s);
+    });
+}
+
+function dibujarRed(soloSeleccion) {
+    cancelAnimationFrame(animacionRed);
+    const lienzo = document.getElementById("mapaRed");
+    lienzo.innerHTML = "";
+    if (activo === "") {
+        return;
+    }
+    const W = 600;
+    const H = 460;
+    const R = 20;
+    const nodos = Object.keys(estudiantes);
+    const aristas = aristasRed();
+    if (redSeleccion !== "" && estudiantes[redSeleccion] === undefined) {
+        redSeleccion = "";
+    }
+    dibujarEstadisticas(aristas);
+
+    let primeraVez = false;
+    nodos.forEach(function (u, i) {
+        if (!posicionesRed[u]) {
+            const angulo = 2 * Math.PI * i / nodos.length;
+            posicionesRed[u] = { x: W / 2 + Math.cos(angulo) * 170, y: H / 2 + Math.sin(angulo) * 150 };
+            primeraVez = true;
+        }
+    });
+    posicionesRed[activo] = { x: W / 2, y: H / 2 };
+
+    // Flechas y fotos de perfil
+    const defs = svg("defs", {}, lienzo);
+    [["flecha", "#b5b5b5"], ["flechaRoja", "#dc3545"]].forEach(function (m) {
+        const marcador = svg("marker", { id: m[0], viewBox: "0 0 10 10", refX: 10, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto-start-reverse" }, defs);
+        svg("path", { d: "M0,0 L10,5 L0,10 z", fill: m[1] }, marcador);
+    });
+
+    const ruta = redSeleccion !== "" ? rutaConexion(activo, redSeleccion) : [];
+    const enRuta = function (a, b) {
+        for (let i = 0; i < ruta.length - 1; i++) {
+            if ((ruta[i] === a && ruta[i + 1] === b) || (ruta[i] === b && ruta[i + 1] === a)) return true;
+        }
+        return false;
+    };
+
+    const capaAristas = svg("g", {}, lienzo);
+    const capaNodos = svg("g", {}, lienzo);
+    const lineas = aristas.map(function (e) {
+        const roja = enRuta(e.a, e.b);
+        const mia = e.a === activo || e.b === activo;
+        const linea = svg("line", {
+            class: "arista",
+            stroke: roja ? "#dc3545" : mia ? "#8e8e8e" : "#cfcfcf",
+            "stroke-width": roja ? 3 : mia ? 1.8 : 1.3,
+            opacity: redSeleccion !== "" && !roja ? 0.35 : 1
+        }, capaAristas);
+        if (e.ab) linea.setAttribute("marker-end", "url(#" + (roja ? "flechaRoja" : "flecha") + ")");
+        if (e.ba) linea.setAttribute("marker-start", "url(#" + (roja ? "flechaRoja" : "flecha") + ")");
+        return { linea: linea, e: e };
+    });
+
+    const grupos = {};
+    nodos.forEach(function (u, i) {
+        const est = estudiantes[u];
+        const estilo = ESTILO_NODO[relacionCon(u)];
+        const g = svg("g", { class: "nodo", opacity: redSeleccion !== "" && ruta.indexOf(u) === -1 && u !== redSeleccion ? 0.45 : 1 }, capaNodos);
+        let relleno = est.color || COLORES[0];
+        if (est.foto) {
+            const patron = svg("pattern", { id: "foto" + i, width: 1, height: 1, patternContentUnits: "objectBoundingBox" }, defs);
+            svg("image", { href: est.foto, width: 1, height: 1, preserveAspectRatio: "xMidYMid slice" }, patron);
+            relleno = "url(#foto" + i + ")";
+        }
+        svg("circle", { r: R, fill: relleno }, g);
+        svg("circle", {
+            class: "borde", r: R + 2, fill: "none",
+            stroke: u === redSeleccion ? "#dc3545" : estilo[0],
+            "stroke-width": u === redSeleccion ? 5 : estilo[1],
+            "stroke-dasharray": estilo[2]
+        }, g);
+        if (!est.foto) {
+            const letra = svg("text", { "text-anchor": "middle", dy: "0.35em", fill: "#fff", "font-size": 17, "font-weight": 700 }, g);
+            letra.textContent = est.nombre.charAt(0).toUpperCase();
+        }
+        const nombre = svg("text", { "text-anchor": "middle", y: R + 16, "font-size": 12, fill: u === activo ? "#dc3545" : "#262626", "font-weight": u === activo || u === redSeleccion ? 700 : 500 }, g);
+        nombre.textContent = u === activo ? "Tú" : u;
+        const titulo = svg("title", {}, g);
+        titulo.textContent = est.nombre + " (@" + u + ")";
+        g.addEventListener("click", function () {
+            if (redSeleccion === u && u !== activo) {
+                irPerfil(u);
+                return;
+            }
+            redSeleccion = u;
+            dibujarRed(true);
+        });
+        grupos[u] = g;
+    });
+
+    const colocar = function () {
+        lineas.forEach(function (l) {
+            const p = posicionesRed[l.e.a];
+            const q = posicionesRed[l.e.b];
+            const d = Math.max(1, Math.hypot(q.x - p.x, q.y - p.y));
+            const ux = (q.x - p.x) / d;
+            const uy = (q.y - p.y) / d;
+            l.linea.setAttribute("x1", p.x + ux * (R + 4));
+            l.linea.setAttribute("y1", p.y + uy * (R + 4));
+            l.linea.setAttribute("x2", q.x - ux * (R + 4));
+            l.linea.setAttribute("y2", q.y - uy * (R + 4));
+        });
+        nodos.forEach(function (u) {
+            grupos[u].setAttribute("transform", "translate(" + posicionesRed[u].x.toFixed(1) + "," + posicionesRed[u].y.toFixed(1) + ")");
+        });
+    };
+
+    // Simulación de fuerzas: todos se repelen, las aristas atraen y una gravedad suave los mantiene al centro
+    let temperatura = soloSeleccion ? 0 : primeraVez ? 40 : 8;
+    let cuadros = 0;
+    const k = Math.sqrt(W * H / Math.max(nodos.length, 1)) * 0.75;
+    const paso = function () {
+        const desp = {};
+        nodos.forEach(function (u) { desp[u] = { x: 0, y: 0 }; });
+        for (let i = 0; i < nodos.length; i++) {
+            for (let j = i + 1; j < nodos.length; j++) {
+                const p = posicionesRed[nodos[i]];
+                const q = posicionesRed[nodos[j]];
+                const dx = p.x - q.x || 0.1;
+                const dy = p.y - q.y || 0.1;
+                const d = Math.max(1, Math.hypot(dx, dy));
+                const f = k * k / d;
+                desp[nodos[i]].x += dx / d * f;
+                desp[nodos[i]].y += dy / d * f;
+                desp[nodos[j]].x -= dx / d * f;
+                desp[nodos[j]].y -= dy / d * f;
+            }
+        }
+        aristas.forEach(function (e) {
+            const p = posicionesRed[e.a];
+            const q = posicionesRed[e.b];
+            const dx = p.x - q.x;
+            const dy = p.y - q.y;
+            const d = Math.max(1, Math.hypot(dx, dy));
+            const f = d * d / k;
+            desp[e.a].x -= dx / d * f;
+            desp[e.a].y -= dy / d * f;
+            desp[e.b].x += dx / d * f;
+            desp[e.b].y += dy / d * f;
+        });
+        nodos.forEach(function (u) {
+            if (u === activo) {
+                return;
+            }
+            const p = posicionesRed[u];
+            desp[u].x += (W / 2 - p.x) * 0.15;
+            desp[u].y += (H / 2 - p.y) * 0.2;
+            const largo = Math.max(0.01, Math.hypot(desp[u].x, desp[u].y));
+            p.x = Math.min(W - R - 12, Math.max(R + 12, p.x + desp[u].x / largo * Math.min(largo, temperatura)));
+            p.y = Math.min(H - R - 22, Math.max(R + 8, p.y + desp[u].y / largo * Math.min(largo, temperatura)));
+        });
+        temperatura *= 0.96;
+        colocar();
+        if (++cuadros < 200 && temperatura > 0.2) {
+            animacionRed = requestAnimationFrame(paso);
+        }
+    };
+    if (temperatura > 0) {
+        paso();
+    } else {
+        colocar();
+    }
+    dibujarDetalleRed(ruta);
+}
+
+function dibujarDetalleRed(ruta) {
+    const caja = document.getElementById("redDetalle");
+    caja.innerHTML = "";
+    if (redSeleccion === "" || redSeleccion === activo) {
+        caja.appendChild(el("p", "small text-muted text-center mb-0", "Toca un círculo para ver la ruta más corta desde ti (búsqueda en anchura sobre el grafo). Tócalo otra vez para abrir su perfil."));
+        return;
+    }
+    const u = redSeleccion;
+    const pasos = ruta.length - 1;
+    caja.appendChild(crearFila(u, ruta.length === 0 ? "Sin conexión contigo todavía" : pasos === 1 ? "Conexión directa" : "A " + pasos + " pasos de ti", function (botones) {
+        botones.appendChild(crearBotonSeguir(u));
+        botones.appendChild(boton("Ver perfil", "btn-light fw-semibold", function () { irPerfil(u); }));
+    }));
+    if (ruta.length > 1) {
+        caja.appendChild(el("div", "small fw-semibold text-muted mt-2 mb-1", "Ruta más corta"));
+        const linea = el("div", "ruta");
+        ruta.forEach(function (x, i) {
+            if (i > 0) {
+                linea.appendChild(icono("arrow-right"));
+            }
+            const paso = el("span", "d-inline-flex align-items-center gap-1 enlace");
+            paso.appendChild(crearAvatar(x, 24, false, null));
+            paso.appendChild(el("span", "small fw-semibold", x === activo ? "Tú" : x));
+            paso.onclick = function () { if (x !== activo) irPerfil(x); };
+            linea.appendChild(paso);
+        });
+        caja.appendChild(linea);
+    }
+}
+
+function dibujarTecnico() {
+    const ul = document.getElementById("adyacencia");
+    ul.innerHTML = "";
+    const lineas = Object.keys(grafo.vertices).filter(function (v) {
+        return v.indexOf(SIGUE) === 0;
+    });
+    if (lineas.length === 0) {
+        ul.appendChild(el("li", "list-group-item text-muted", "El grafo está vacío."));
+    }
+    lineas.forEach(function (v) {
+        const destinos = Object.keys(grafo.vertices[v]);
+        ul.appendChild(el("li", "list-group-item font-monospace dato", v + " => " + (destinos.length > 0 ? destinos.join(", ") : "(no sigue a nadie)")));
+    });
+}
+
+// "Sugerencias para ti" solo acompaña a Inicio, Buscar y Reels (no a Crear, Mi red ni Perfil)
+const CON_SUGERENCIAS = ["inicio", "buscar", "reels"];
+
+function dibujarLateral() {
+    const ver = CON_SUGERENCIAS.indexOf(pantalla) !== -1;
+    document.querySelector(".derecha").classList.toggle("oculta", !ver);
+    if (ver) {
+        pintarSugerencias(document.getElementById("lateralSugerencias"), 5);
+    }
+}
+
+function dibujarPantalla() {
+    if (pantalla === "inicio") dibujarInicio();
+    else if (pantalla === "buscar") dibujarBuscar();
+    else if (pantalla === "reels") dibujarReels();
+    else if (pantalla === "solicitudes") dibujarSolicitudes();
+    else if (pantalla === "perfil") dibujarPerfil();
+    else if (pantalla === "tecnico") dibujarTecnico();
+    else if (pantalla === "crear") dibujarCrear();
+    else if (pantalla === "red") dibujarRed();
+    else if (pantalla === "chat") dibujarChat();
+}
+
+function actualizarTodo() {
+    pendienteEliminar = false;
+    pendienteReiniciar = false;
+    guardar();
+    document.body.classList.toggle("sin-sesion", activo === "");
+    if (activo === "") {
+        cerrarOverlay();
+        if (SIN_SESION.indexOf(pantalla) === -1) {
+            mimostrar("acceso");
+        }
+    }
+    dibujarPantalla();
+    actualizarBadge();
+    dibujarLateral();
+    if (overlayDibujar) {
+        divCuerpo.innerHTML = "";
+        overlayDibujar(divCuerpo);
+    }
+}
+
+// ---------- Navegación ----------
+
+function mimostrar(nombre) {
+    // Sin sesión solo se puede iniciar sesión o crear una cuenta
+    if (activo === "" && SIN_SESION.indexOf(nombre) === -1) {
+        nombre = "acceso";
+    }
+    pantalla = nombre;
+    pendienteEliminar = false;
+    pendienteReiniciar = false;
+    PANTALLAS.forEach(function (p) {
+        document.getElementById("seccion" + p).classList.toggle("d-none", p !== nombre);
+    });
+    document.querySelectorAll("[data-ir]").forEach(function (b) {
+        b.classList.toggle("activo", b.dataset.ir === nombre);
+    });
+    dibujarPantalla();
+    dibujarLateral();
+    window.scrollTo(0, 0);
+}
+
+function irPerfil(u) {
+    cerrarOverlay();
+    if (u !== verPerfil) {
+        pestanaPerfil = "publicaciones";
+    }
+    verPerfil = u;
+    mimostrar("perfil");
+}
+
+function mimiperfil() {
+    if (activo === "") {
+        mostrarMensaje("Inicie sesión o cree una cuenta.", true);
+        return;
+    }
+    irPerfil(activo);
+}
+
+// ---------- Sesión: cada cuenta solo la usa quien conoce su contraseña ----------
+
+function miingresar() {
+    limpiarErrores();
+    const usuario = txtLoginUsuario.value.trim();
+    const clave = txtLoginClave.value;
+    if (usuario === "") {
+        marcarError("loginUsuario", "Ingrese su usuario o su correo.");
+        return;
+    }
+    if (clave === "") {
+        marcarError("loginClave", "Ingrese su contraseña.");
+        return;
+    }
+    if (EN_LINEA) {
+        // En línea se entra con el correo (así el correo de cada estudiante no queda a la vista de otros)
+        if (usuario.indexOf("@") === -1) {
+            marcarError("loginUsuario", "Escriba el correo electrónico con el que se registró.");
+            return;
+        }
+        ingresarNube(usuario.toLowerCase(), clave);
+        return;
+    }
+    const est = buscarCuenta(usuario);
+    if (est === null || est.clave !== cifrar(est.usuario, clave)) {
+        marcarError("loginClave", "El usuario, el correo o la contraseña no son correctos.");
+        return;
+    }
+    txtLoginUsuario.value = "";
+    txtLoginClave.value = "";
+    activo = est.usuario;
+    verPerfil = activo;
+    actualizarTodo();
+    mimostrar("inicio");
+    // Cuentas creadas antes de pedir el correo: se le pide que lo agregue
+    if (!est.correo) {
+        mostrarMensaje("Hola, " + est.nombre + ". Agrega tu correo en ☰ → Editar mi perfil para proteger tu cuenta.", true, true);
+    } else {
+        mostrarMensaje("Hola, " + est.nombre + ".");
+    }
+    prepararNotificaciones();
+}
+
+function micerrarsesion() {
+    if (editando) {
+        milimpiar();
+    }
+    if (EN_LINEA) {
+        cerrarSesionNube().then(function () {
+            activo = "";
+            verPerfil = "";
+            chatCon = "";
+            actualizarTodo();
+            mimostrar("acceso");
+            mostrarMensaje("Sesión cerrada.");
+        });
+        return;
+    }
+    activo = "";
+    verPerfil = "";
+    chatCon = "";
+    actualizarTodo();
+    mimostrar("acceso");
+    mostrarMensaje("Sesión cerrada.");
+}
+
+// ---------- Seguir, solicitudes y privacidad ----------
+
+function alternarSeguimiento(u) {
+    if (activo === "") {
+        mostrarMensaje("Inicie sesión.", true);
+        return;
+    }
+    const estado = estadoSeguimiento(activo, u);
+    if (estado === "yo") {
+        mostrarMensaje("No puede seguirse a sí mismo.", true);
+    } else if (estado === "siguiendo") {
+        confirmarDejarDeSeguir(u);
+    } else if (estado === "pendiente") {
+        quitarSolicitud(activo, u);
+        actualizarTodo();
+        mostrarMensaje("Se canceló la solicitud a " + u + ".");
+    } else if (esPrivada(u)) {
+        solicitudes.push({ de: activo, para: u });
+        actualizarTodo();
+        mostrarMensaje("Solicitud enviada a " + u + ". Queda pendiente hasta que la acepte.");
+    } else {
+        seguir(activo, u);
+        notificar(u, "seguir");
+        actualizarTodo();
+        mostrarMensaje("Ahora sigue a " + u + ".");
+    }
+}
+
+// Pregunta antes de dejar de seguir. Si la cuenta es privada, avisa que para volver habría que esperar su aceptación.
+function confirmarDejarDeSeguir(u) {
+    cerrarConfirmacion();
+    const fondo = el("div", "confirmar");
+    fondo.id = "confirmacion";
+    const caja = el("div", "caja-confirmar");
+    const cuerpo = el("div", "cuerpo");
+    cuerpo.appendChild(crearAvatar(u, 72, false));
+    cuerpo.appendChild(el("div", "fw-semibold dato", "¿Estás seguro de dejar de seguir a @" + u + "?"));
+    if (esPrivada(u)) {
+        cuerpo.appendChild(el("p", "advertencia dato",
+            "La cuenta de @" + u + " es privada. Si desearas volver a seguir esta cuenta, tendrías que esperar su aceptación de seguimiento. ¿Aún quieres dejar de seguirla?"));
+    }
+    caja.appendChild(cuerpo);
+    const botones = el("div", "botones");
+    const cancelar = el("button", "text-dark", "Cancelar");
+    cancelar.type = "button";
+    cancelar.onclick = cerrarConfirmacion;
+    const dejar = el("button", "text-danger", "Dejar de seguir");
+    dejar.type = "button";
+    dejar.onclick = function () {
+        cerrarConfirmacion();
+        if (loSigue(activo, u)) {
+            grafo.borrarArco(SIGUE + activo, SEGUIDOR + u);
+            actualizarTodo();
+            mostrarMensaje("Dejaste de seguir a " + u + ".");
+        }
+    };
+    botones.appendChild(cancelar);
+    botones.appendChild(dejar);
+    caja.appendChild(botones);
+    fondo.appendChild(caja);
+    fondo.onclick = function (e) { if (e.target === fondo) cerrarConfirmacion(); };
+    document.body.appendChild(fondo);
+    dejar.focus();
+}
+
+function cerrarConfirmacion() {
+    const v = document.getElementById("confirmacion");
+    if (v) v.remove();
+}
+
+document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") cerrarConfirmacion();
+});
+
+function miaceptar(u) {
+    if (!haySolicitud(u, activo)) {
+        mostrarMensaje("No existe esa solicitud.", true);
+        return;
+    }
+    quitarSolicitud(u, activo);
+    seguir(u, activo);
+    notificar(u, "aceptar");
+    actualizarTodo();
+    mostrarMensaje(u + " ahora lo sigue y puede ver sus publicaciones.");
+}
+
+function mirechazar(u) {
+    quitarSolicitud(u, activo);
+    actualizarTodo();
+    mostrarMensaje("Se eliminó la solicitud de " + u + ".");
+}
+
+// ---------- Cuenta: registrar, editar y eliminar ----------
+
+function modoEdicion(valor) {
+    editando = valor;
+    txtUsuario.readOnly = valor;
+    btnRegistrar.disabled = valor;
+    btnGuardar.disabled = !valor;
+    btnEliminar.classList.toggle("d-none", !valor);
+    document.getElementById("tituloCuenta").textContent = valor ? "Editar perfil" : "Crear cuenta";
+    document.getElementById("etiquetaClave").textContent = valor ? "Nueva contraseña (déjela vacía para no cambiarla)" : "Contraseña (mínimo 6 caracteres)";
+}
+
+function vaciarCampos() {
+    txtNombre.value = "";
+    txtUsuario.value = "";
+    txtCorreo.value = "";
+    txtCarrera.value = "";
+    txtBio.value = "";
+    txtClave.value = "";
+    txtClave2.value = "";
+    fotoTemporal = "";
+    colorTemporal = COLORES[0];
+    pintarFotoFormulario();
+}
+
+// Devuelve true si hay error en la contraseña
+function validarClave(obligatoria) {
+    const clave = txtClave.value;
+    if (clave === "" && !obligatoria) {
+        return false;
+    }
+    if (clave.length < 6) {
+        marcarError("clave", "La contraseña debe tener al menos 6 caracteres.");
+        return true;
+    }
+    if (clave !== txtClave2.value) {
+        marcarError("clave2", "Las contraseñas no coinciden.");
+        return true;
+    }
+    return false;
+}
+
+function mimostrarcuenta() {
+    milimpiar();
+    mimostrar("cuenta");
+}
+
+function miformulario() {
+    if (editando) {
+        miguardar();
+    } else {
+        miregistrar();
+    }
+}
+
+function miregistrar() {
+    limpiarErrores();
+    const nombre = txtNombre.value.trim();
+    const usuario = txtUsuario.value.trim();
+    const carrera = txtCarrera.value.trim();
+    let hayError = false;
+
+    if (nombre === "") {
+        marcarError("nombre", "Ingrese el nombre.");
+        hayError = true;
+    }
+    if (usuario === "") {
+        marcarError("usuario", "Ingrese el usuario.");
+        hayError = true;
+    } else if (!/^[A-Za-z0-9._]+$/.test(usuario)) {
+        marcarError("usuario", "Use solo letras, números, punto o guion bajo (sin espacios).");
+        hayError = true;
+    } else if (usuario.length > 20) {
+        marcarError("usuario", "Máximo 20 caracteres.");
+        hayError = true;
+    } else if (usuario in {}) {
+        marcarError("usuario", "Ese usuario no está permitido.");
+        hayError = true;
+    } else if (!EN_LINEA && buscarUsuario(usuario) !== null) {
+        marcarError("usuario", "Ese usuario ya existe.");
+        hayError = true;
+    }
+    if (validarCorreo("")) {
+        hayError = true;
+    }
+    if (carrera === "") {
+        marcarError("carrera", "Ingrese la carrera.");
+        hayError = true;
+    }
+    if (validarClave(true)) {
+        hayError = true;
+    }
+    if (hayError) {
+        mostrarMensaje("Revise los campos marcados en rojo.", true);
+        return;
+    }
+
+    if (EN_LINEA) {
+        // En línea la cuenta la crea Supabase y le envía el correo de confirmación
+        registrarNube({ nombre: nombre, usuario: usuario, carrera: carrera, bio: txtBio.value.trim(), color: colorTemporal,
+            foto: fotoTemporal, correo: txtCorreo.value.trim().toLowerCase(), clave: txtClave.value });
+        return;
+    }
+    estudiantes[usuario] = crearEstudiante(nombre, usuario, carrera, txtBio.value.trim(), false, txtClave.value);
+    estudiantes[usuario].correo = txtCorreo.value.trim().toLowerCase();
+    estudiantes[usuario].foto = fotoTemporal;
+    estudiantes[usuario].color = colorTemporal;
+    grafo.añadirVertice(SIGUE + usuario);
+    grafo.añadirVertice(SEGUIDOR + usuario);
+    activo = usuario;
+    verPerfil = usuario;
+    vaciarCampos();
+    actualizarTodo();
+    mimostrar("perfil");
+    mostrarMensaje("Bienvenido a Ceutec Community, " + nombre + ".");
+}
+
+function mieditar() {
+    if (activo === "") {
+        mostrarMensaje("Inicie sesión para editar su perfil.", true);
+        return;
+    }
+    limpiarErrores();
+    const est = estudiantes[activo];
+    txtNombre.value = est.nombre;
+    txtUsuario.value = activo;
+    txtCorreo.value = est.correo || "";
+    txtCarrera.value = est.carrera;
+    txtBio.value = est.bio;
+    fotoTemporal = est.foto || "";
+    colorTemporal = est.color || COLORES[0];
+    pintarFotoFormulario();
+    modoEdicion(true);
+    mimostrar("cuenta");
+}
+
+function miguardar() {
+    limpiarErrores();
+    const nombre = txtNombre.value.trim();
+    const carrera = txtCarrera.value.trim();
+    let hayError = false;
+
+    if (nombre === "") {
+        marcarError("nombre", "Ingrese el nombre.");
+        hayError = true;
+    }
+    if (validarCorreo(activo)) {
+        hayError = true;
+    }
+    if (carrera === "") {
+        marcarError("carrera", "Ingrese la carrera.");
+        hayError = true;
+    }
+    if (validarClave(false)) {
+        hayError = true;
+    }
+    if (hayError) {
+        mostrarMensaje("Revise los campos marcados en rojo.", true);
+        return;
+    }
+
+    const est = estudiantes[activo];
+    if (EN_LINEA) {
+        // Correo y contraseña los cambia Supabase Auth (el correo nuevo se confirma por enlace)
+        cambiarAccesoNube(txtCorreo.value.trim().toLowerCase(), txtClave.value);
+    } else {
+        if (txtClave.value !== "") {
+            est.clave = cifrar(activo, txtClave.value);
+        }
+        est.correo = txtCorreo.value.trim().toLowerCase();
+    }
+    est.nombre = nombre;
+    est.carrera = carrera;
+    est.bio = txtBio.value.trim();
+    est.foto = fotoTemporal;
+    est.color = colorTemporal;
+    modoEdicion(false);
+    vaciarCampos();
+    verPerfil = activo;
+    actualizarTodo();
+    mimostrar("perfil");
+    mostrarMensaje("Perfil actualizado.");
+}
+
+// Configuración (menú): cambiar la cuenta entre pública y privada.
+// Al hacerse pública se aceptan las solicitudes pendientes (union en el grafo).
+function micambiarprivacidad() {
+    const est = estudiantes[activo];
+    est.privada = !est.privada;
+    let aceptadas = 0;
+    if (!est.privada) {
+        solicitudes.filter(function (s) { return s.para === activo; }).forEach(function (s) {
+            seguir(s.de, activo);
+            notificar(s.de, "aceptar");
+            aceptadas++;
+        });
+        solicitudes = solicitudes.filter(function (s) { return s.para !== activo; });
+    }
+    cerrarOverlay();
+    actualizarTodo();
+    mostrarMensaje(est.privada
+        ? "Tu cuenta ahora es privada: solo tus seguidores aceptados verán lo que publicas."
+        : "Tu cuenta ahora es pública." + (aceptadas > 0 ? " Se aceptaron " + aceptadas + " solicitud(es) pendiente(s)." : ""));
+}
+
+function milimpiar() {
+    limpiarErrores();
+    vaciarCampos();
+    modoEdicion(false);
+}
+
+function mieliminarcuenta() {
+    if (activo === "") {
+        return;
+    }
+    if (!pendienteEliminar) {
+        pendienteEliminar = true;
+        mostrarMensaje("Presione Eliminar cuenta otra vez para borrar a " + activo + " con todas sus publicaciones y seguidores.", true);
+        return;
+    }
+    if (EN_LINEA) {
+        borrarCuentaNube().then(function (ok) {
+            if (!ok) return;
+            activo = "";
+            verPerfil = "";
+            chatCon = "";
+            milimpiar();
+            actualizarTodo();
+            mimostrar("acceso");
+            mostrarMensaje("Tu cuenta y todo lo que publicaste se eliminaron.");
+        });
+        return;
+    }
+    const u = activo;
+    contenidos.filter(function (c) { return c.autor === u; }).forEach(function (c) {
+        borrarBlob(c.mediaId);
+    });
+    contenidos = contenidos.filter(function (c) { return c.autor !== u; });
+    contenidos.forEach(function (c) {
+        c.comentarios = c.comentarios.filter(function (k) { return k.autor !== u; });
+        c.likes = (c.likes || []).filter(function (x) { return x !== u; });
+    });
+    solicitudes = solicitudes.filter(function (s) { return s.de !== u && s.para !== u; });
+    notificaciones = notificaciones.filter(function (n) { return n.de !== u && n.para !== u; });
+    mensajes = mensajes.filter(function (m) { return m.de !== u && m.para !== u; });
+    grafo.borrarVertice(SIGUE + u);
+    grafo.borrarVertice(SEGUIDOR + u);
+    delete estudiantes[u];
+    activo = "";
+    verPerfil = "";
+    cerrarOverlay();
+    milimpiar();
+    actualizarTodo();
+    mimostrar("inicio");
+    mostrarMensaje("Se eliminó la cuenta " + u + ".");
+}
+
+// ---------- Crear: publicaciones, historias y reels ----------
+
+function mitipo(tipo) {
+    tipoCrear = tipo;
+    document.querySelectorAll("[data-tipo]").forEach(function (b) {
+        b.classList.toggle("activo", b.dataset.tipo === tipo);
+    });
+    inpArchivo.accept = tipo === "reel" ? "video/*" : "image/*,video/*";
+    document.getElementById("pistaTipo").textContent = {
+        publicacion: "Foto o video que se queda en tu perfil.",
+        historia: "Foto o video que desaparece en 24 horas.",
+        reel: "Video corto que aparece en Reels (archivo o YouTube)."
+    }[tipo];
+    mivistaprevia();
+}
+
+function dibujarCrear() {
+    const caja = document.getElementById("avatarCrear");
+    caja.innerHTML = "";
+    if (activo !== "") {
+        caja.appendChild(crearAvatar(activo, 36, false, null));
+    }
+    mivistaprevia();
+}
+
+// Vista previa grande de lo que se va a publicar: archivo del dispositivo, video de YouTube o enlace
+let urlVista = "";
+function mivistaprevia() {
+    const divVista = document.getElementById("vistaPrevia");
+    divVista.innerHTML = "";
+    if (urlVista) {
+        URL.revokeObjectURL(urlVista);
+        urlVista = "";
+    }
+    const archivo = inpArchivo.files[0];
+    const enlace = txtEnlace.value.trim();
+    let m = null;
+    if (archivo && (archivo.type.indexOf("video/") === 0 || archivo.type.indexOf("image/") === 0)) {
+        urlVista = URL.createObjectURL(archivo);
+        m = el(archivo.type.indexOf("video/") === 0 ? "video" : "img");
+        m.src = urlVista;
+    } else if (/^https?:\/\//i.test(enlace)) {
+        const yt = idYoutube(enlace);
+        if (yt) {
+            m = el("div", "position-relative");
+            const img = el("img");
+            img.src = "https://i.ytimg.com/vi/" + yt + "/hqdefault.jpg";
+            m.appendChild(img);
+            const etiqueta = el("span", "etiqueta-yt");
+            etiqueta.appendChild(icono("youtube", "me-1"));
+            etiqueta.appendChild(document.createTextNode("YouTube"));
+            m.appendChild(etiqueta);
+        } else {
+            m = el(/\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(enlace) ? "video" : "img");
+            m.src = enlace;
+            m.onerror = function () {
+                divVista.innerHTML = "";
+                divVista.appendChild(el("div", "zona-vacia", "No se pudo cargar una vista previa de ese enlace."));
+            };
+        }
+    }
+    if (m && m.tagName === "VIDEO") {
+        // Sin controles: un clic en la vista previa sirve para cambiar el archivo
+        m.muted = true;
+        m.autoplay = true;
+        m.loop = true;
+        m.playsInline = true;
+    }
+    if (m) {
+        divVista.appendChild(m);
+        return;
+    }
+    const vacia = el("div", "zona-vacia");
+    vacia.appendChild(icono(tipoCrear === "reel" ? "camera-reels" : "images"));
+    vacia.appendChild(el("div", "fs-5 fw-semibold text-dark mt-2", tipoCrear === "reel" ? "Arrastra tu video aquí" : "Arrastra fotos y videos aquí"));
+    vacia.appendChild(el("div", "small mb-3", "o toca para elegir desde tu dispositivo"));
+    vacia.appendChild(el("span", "btn btn-danger btn-sm fw-semibold px-3", "Seleccionar del dispositivo"));
+    divVista.appendChild(vacia);
+}
+
+function milimpiarcrear() {
+    limpiarErrores();
+    inpArchivo.value = "";
+    txtEnlace.value = "";
+    txtTexto.value = "";
+    document.getElementById("contador").textContent = "0/200";
+    document.getElementById("descargable").checked = true;
+    pintarDescarga();
+    mivistaprevia();
+}
+
+function pintarDescarga() {
+    document.getElementById("pistaDescarga").textContent = document.getElementById("descargable").checked
+        ? "Quienes lo vean podrán descargarlo."
+        : "Bloqueado: nadie podrá descargarlo, copiarlo ni guardarlo con clic derecho.";
+}
+
+// Arrastrar y soltar un archivo sobre la zona de subida
+function prepararArrastre() {
+    const zona = document.getElementById("zonaSubida");
+    ["dragenter", "dragover"].forEach(function (ev) {
+        zona.addEventListener(ev, function (e) {
+            e.preventDefault();
+            zona.classList.add("arrastrando");
+        });
+    });
+    ["dragleave", "drop"].forEach(function (ev) {
+        zona.addEventListener(ev, function () {
+            zona.classList.remove("arrastrando");
+        });
+    });
+    zona.addEventListener("drop", function (e) {
+        e.preventDefault();
+        if (e.dataTransfer.files.length > 0) {
+            inpArchivo.files = e.dataTransfer.files;
+            txtEnlace.value = "";
+            mivistaprevia();
+        }
+    });
+}
+
+// ---------- Foto de perfil ----------
+
+// Recorta la imagen al centro en un cuadrado de 320 px, para que llene el círculo sin deformarse
+function recortarFoto(archivo) {
+    return new Promise(function (ok, falla) {
+        const img = new Image();
+        const url = URL.createObjectURL(archivo);
+        img.onload = function () {
+            const lado = Math.min(img.naturalWidth, img.naturalHeight);
+            const c = document.createElement("canvas");
+            c.width = 320;
+            c.height = 320;
+            c.getContext("2d").drawImage(img, (img.naturalWidth - lado) / 2, (img.naturalHeight - lado) / 2, lado, lado, 0, 0, 320, 320);
+            URL.revokeObjectURL(url);
+            ok(c.toDataURL("image/jpeg", 0.85));
+        };
+        img.onerror = function () {
+            URL.revokeObjectURL(url);
+            falla();
+        };
+        img.src = url;
+    });
+}
+
+function mifotoperfil() {
+    const inp = document.getElementById("fotoPerfil");
+    const archivo = inp.files[0];
+    inp.value = "";
+    if (!archivo || archivo.type.indexOf("image/") !== 0) {
+        mostrarMensaje("Elija una imagen para la foto de perfil.", true);
+        return;
+    }
+    recortarFoto(archivo).then(function (foto) {
+        fotoTemporal = foto;
+        pintarFotoFormulario();
+    }, function () {
+        mostrarMensaje("No se pudo leer esa imagen.", true);
+    });
+}
+
+function miquitarfoto() {
+    fotoTemporal = "";
+    pintarFotoFormulario();
+}
+
+function pintarFotoFormulario() {
+    const vista = document.getElementById("fotoVista");
+    vista.innerHTML = "";
+    vista.appendChild(crearCirculo(txtNombre.value || "?", fotoTemporal, colorTemporal, 104));
+    document.getElementById("btnQuitarFoto").classList.toggle("d-none", fotoTemporal === "");
+    const colores = document.getElementById("colores");
+    colores.innerHTML = "";
+    COLORES.forEach(function (color) {
+        const b = el("button", color === colorTemporal ? "activo" : "");
+        b.type = "button";
+        b.style.background = color;
+        b.title = "Color " + color;
+        b.onclick = function () { colorTemporal = color; pintarFotoFormulario(); };
+        colores.appendChild(b);
+    });
+}
+
+function mipublicar() {
+    limpiarErrores();
+    if (activo === "") {
+        mostrarMensaje("Inicie sesión para publicar.", true);
+        return;
+    }
+    const archivo = inpArchivo.files[0];
+    const enlace = txtEnlace.value.trim();
+    let esVideo = false;
+    let error = "";
+    let campo = "archivo";
+
+    if (archivo) {
+        esVideo = archivo.type.indexOf("video/") === 0;
+        if (!esVideo && archivo.type.indexOf("image/") !== 0) {
+            error = "El archivo debe ser una foto o un video.";
+        } else if (tipoCrear === "reel" && !esVideo) {
+            error = "Un reel debe ser un video.";
+        } else if (archivo.size > MAX_BYTES) {
+            error = "El archivo pesa más de 40 MB.";
+        }
+    } else if (enlace !== "") {
+        campo = "enlace";
+        esVideo = /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(enlace) || idYoutube(enlace) !== "";
+        if (!/^https?:\/\//i.test(enlace)) {
+            error = "El enlace debe empezar con http:// o https://.";
+        } else if (tipoCrear === "reel" && !esVideo) {
+            error = "Un reel debe ser un video: un enlace de YouTube o a un archivo .mp4, .webm...";
+        }
+    } else {
+        error = "Elija un archivo o pegue un enlace.";
+    }
+    if (error !== "") {
+        marcarError(campo, error);
+        mostrarMensaje("Revise el campo marcado en rojo.", true);
+        return;
+    }
+
+    const contenido = {
+        id: nuevoId("c"),
+        autor: activo,
+        tipo: tipoCrear,
+        media: esVideo ? "video" : "imagen",
+        mediaId: "",
+        url: archivo ? "" : enlace,
+        youtube: archivo ? "" : idYoutube(enlace),
+        descargable: document.getElementById("descargable").checked,
+        texto: txtTexto.value.trim(),
+        fecha: Date.now(),
+        comentarios: [],
+        likes: []
+    };
+    const terminar = function () {
+        contenidos.push(contenido);
+        milimpiarcrear();
+        actualizarTodo();
+        mimostrar(contenido.tipo === "reel" ? "reels" : "inicio");
+        mostrarMensaje(contenido.tipo === "historia" ? "Historia publicada (dura 24 horas)." : contenido.tipo === "reel" ? "Reel publicado." : "Publicación compartida.");
+    };
+    if (archivo && EN_LINEA) {
+        // En línea: la foto o el video se sube a Supabase Storage y la publicación guarda su enlace
+        const boton = document.querySelector('.tarjeta-crear [onclick="mipublicar();"]');
+        if (boton) boton.disabled = true;
+        mostrarMensaje("Subiendo " + (esVideo ? "el video" : "la foto") + "...");
+        subirArchivoNube(archivo, contenido.id).then(function (url) {
+            contenido.url = url;
+            terminar();
+        }).catch(function (e) {
+            mostrarMensaje("No se pudo subir el archivo: " + (e.message || e), true);
+        }).then(function () {
+            if (boton) boton.disabled = false;
+        });
+    } else if (archivo) {
+        contenido.mediaId = nuevoId("m");
+        guardarBlob(contenido.mediaId, archivo).then(terminar);
+    } else {
+        terminar();
+    }
+}
+
+function eliminarContenido(id) {
+    const c = buscarContenido(id);
+    if (!c) {
+        return;
+    }
+    borrarBlob(c.mediaId);
+    contenidos = contenidos.filter(function (x) { return x.id !== id; });
+    cerrarOverlay();
+    actualizarTodo();
+    mostrarMensaje("Se eliminó la publicación.");
+}
+
+// ---------- Ejemplo, impresión y reinicio ----------
+
+function generarImagen(color1, color2, texto) {
+    return new Promise(function (ok) {
+        const c = document.createElement("canvas");
+        c.width = 800;
+        c.height = 800;
+        const ctx = c.getContext("2d");
+        const g = ctx.createLinearGradient(0, 0, 800, 800);
+        g.addColorStop(0, color1);
+        g.addColorStop(1, color2);
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 800, 800);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 72px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        const lineas = [];
+        let linea = "";
+        texto.split(" ").forEach(function (p) {
+            if ((linea + " " + p).trim().length > 14 && linea !== "") {
+                lineas.push(linea);
+                linea = p;
+            } else {
+                linea = (linea + " " + p).trim();
+            }
+        });
+        lineas.push(linea);
+        lineas.forEach(function (l, i) {
+            ctx.fillText(l, 400, 400 + (i - (lineas.length - 1) / 2) * 90);
+        });
+        c.toBlob(function (b) { ok(b); }, "image/jpeg", 0.85);
+    });
+}
+
+function generarVideo(color1, color2, texto) {
+    return new Promise(function (ok) {
+        try {
+            const c = document.createElement("canvas");
+            c.width = 360;
+            c.height = 640;
+            const ctx = c.getContext("2d");
+            const grabador = new MediaRecorder(c.captureStream(15), { mimeType: "video/webm" });
+            const partes = [];
+            grabador.ondataavailable = function (e) { partes.push(e.data); };
+            grabador.onstop = function () { ok(partes.length > 0 ? new Blob(partes, { type: "video/webm" }) : null); };
+            let cuadro = 0;
+            const reloj = setInterval(function () {
+                const g = ctx.createLinearGradient(0, 0, 360, 640);
+                g.addColorStop(0, color1);
+                g.addColorStop(1, color2);
+                ctx.fillStyle = g;
+                ctx.fillRect(0, 0, 360, 640);
+                ctx.fillStyle = "rgba(255, 255, 255, 0.35)";
+                ctx.beginPath();
+                ctx.arc(60 + cuadro * 12, 320 + Math.sin(cuadro / 2) * 120, 50, 0, 2 * Math.PI);
+                ctx.fill();
+                ctx.fillStyle = "#ffffff";
+                ctx.font = "bold 40px sans-serif";
+                ctx.textAlign = "center";
+                ctx.fillText(texto, 180, 100);
+                cuadro++;
+                if (cuadro > 20) {
+                    clearInterval(reloj);
+                    grabador.stop();
+                }
+            }, 70);
+            grabador.start();
+        } catch (e) {
+            ok(null);
+        }
+    });
+}
+
+async function miejemplo() {
+    if (EN_LINEA) {
+        mostrarMensaje("En línea cada estudiante crea su propia cuenta con su correo; el ejemplo solo funciona en modo local.", true);
+        return;
+    }
+    mostrarMensaje("Cargando el ejemplo...");
+    const datos = [
+        ["alfred", "Alfred Vargas", "Ingeniería en Informática", "Videojuegos y programación", false],
+        ["maria", "María López", "Ingeniería en Informática", "Música", false],
+        ["carlos", "Carlos Mejía", "Administración", "Fútbol", false],
+        ["sofia", "Sofía Reyes", "Mercadeo", "Fotografía", true],
+        ["luis", "Luis Paz", "Ingeniería en Informática", "Programación", false],
+        ["ana", "Ana Cruz", "Derecho", "Lectura", true],
+        ["pedro", "Pedro Silva", "Administración", "Cine", false],
+        ["diana", "Diana Flores", "Diseño", "Recién llegada", false]
+    ];
+    const nuevos = {};
+    datos.forEach(function (d) {
+        if (buscarUsuario(d[0]) === null) {
+            estudiantes[d[0]] = crearEstudiante(d[1], d[0], d[2], d[3], d[4], CLAVE_EJEMPLO);
+            grafo.añadirVertice(SIGUE + d[0]);
+            grafo.añadirVertice(SEGUIDOR + d[0]);
+            nuevos[d[0]] = true;
+        }
+    });
+    const sigue = [["alfred", "maria"], ["alfred", "carlos"], ["maria", "alfred"], ["maria", "carlos"], ["maria", "sofia"],
+        ["carlos", "maria"], ["carlos", "luis"], ["carlos", "pedro"], ["sofia", "maria"], ["luis", "ana"], ["pedro", "sofia"]];
+    sigue.forEach(function (par) {
+        if (nuevos[par[0]] && nuevos[par[1]]) {
+            seguir(par[0], par[1]);
+        }
+    });
+    if (nuevos.alfred && nuevos.ana) {
+        solicitudes.push({ de: "alfred", para: "ana" });
+    }
+
+    const colores = [["#dc3545", "#58151c"], ["#212529", "#6c757d"], ["#842029", "#dc3545"], ["#343a40", "#dc3545"], ["#495057", "#212529"]];
+    const hora = 60 * 60 * 1000;
+    const piezas = [
+        ["alfred", "publicacion", "Mi setup nuevo", 5 * hora],
+        ["alfred", "historia", "Estudiando para el parcial", 2 * hora],
+        ["maria", "publicacion", "Ensayo de hoy", 8 * hora],
+        ["maria", "publicacion", "Tarde de café", 30 * hora],
+        ["maria", "historia", "Buen día", hora],
+        ["maria", "reel", "Mi primer reel", 3 * hora],
+        ["carlos", "publicacion", "Partido del domingo", 12 * hora],
+        ["sofia", "publicacion", "Atardecer en La Ceiba", 20 * hora],
+        ["sofia", "publicacion", "Nueva cámara", 50 * hora],
+        ["luis", "publicacion", "Aprendiendo grafos", 4 * hora],
+        ["ana", "publicacion", "Lectura del día", 9 * hora]
+    ];
+    for (let i = 0; i < piezas.length; i++) {
+        const p = piezas[i];
+        if (!nuevos[p[0]]) {
+            continue;
+        }
+        const par = colores[i % colores.length];
+        const blob = p[1] === "reel" ? await generarVideo(par[0], par[1], p[2]) : await generarImagen(par[0], par[1], p[2]);
+        if (!blob) {
+            continue;
+        }
+        const mediaId = nuevoId("m");
+        await guardarBlob(mediaId, blob);
+        contenidos.push({
+            id: nuevoId("c"),
+            autor: p[0],
+            tipo: p[1],
+            media: p[1] === "reel" ? "video" : "imagen",
+            mediaId: mediaId,
+            url: "",
+            texto: p[2],
+            fecha: Date.now() - p[3],
+            comentarios: [],
+            likes: []
+        });
+    }
+    const ensayo = contenidos.filter(function (c) { return c.autor === "maria" && c.texto === "Ensayo de hoy"; })[0];
+    if (ensayo && ensayo.comentarios.length === 0) {
+        ensayo.comentarios.push({ autor: "carlos", texto: "¡Qué bueno!", fecha: Date.now() });
+        ensayo.comentarios.push({ autor: "alfred", texto: "Me encantó", fecha: Date.now() });
+        ensayo.likes = ["carlos", "alfred", "sofia"];
+    }
+    // Correos de ejemplo (example.com es un dominio reservado para pruebas, no es de nadie)
+    Object.keys(nuevos).forEach(function (u) {
+        if (estudiantes[u] && !estudiantes[u].correo) {
+            estudiantes[u].correo = u + "@example.com";
+        }
+    });
+    // Conversaciones de ejemplo en el chat
+    const minuto = 60 * 1000;
+    if (nuevos.alfred && nuevos.maria) {
+        mensajes.push({ de: "maria", para: "alfred", texto: "Hola Alfred, ¿ya estudiaste para el parcial?", fecha: Date.now() - 50 * minuto, leido: true });
+        mensajes.push({ de: "alfred", para: "maria", texto: "Todavía no 😅 ¿estudiamos juntos?", fecha: Date.now() - 45 * minuto, leido: true });
+        mensajes.push({ de: "maria", para: "alfred", texto: "¡Dale! Mañana en la biblioteca a las 3", fecha: Date.now() - 10 * minuto, leido: false });
+    }
+    if (nuevos.alfred && nuevos.carlos) {
+        mensajes.push({ de: "carlos", para: "alfred", texto: "¿Vas al partido del domingo?", fecha: Date.now() - 180 * minuto, leido: false });
+    }
+    // Dos publicaciones de ejemplo con la descarga bloqueada por su creador
+    contenidos.forEach(function (c) {
+        if (c.texto === "Tarde de café" || c.texto === "Nueva cámara") {
+            c.descargable = false;
+        }
+    });
+    if (editando) {
+        milimpiar();
+    }
+    actualizarTodo();
+    mostrarMensaje("Se cargaron 8 estudiantes de ejemplo (contraseña de todos: " + CLAVE_EJEMPLO + "). Cree su cuenta o entre con una de ellas.");
+}
+
+function miimprimir() {
+    grafo.imprimirGrafo();
+    mostrarMensaje("Grafo impreso en la consola (F12).");
+}
+
+function mireiniciar() {
+    if (EN_LINEA) {
+        mostrarMensaje("En línea no se puede borrar la información de todos; cada estudiante puede eliminar su propia cuenta en Editar perfil.", true);
+        return;
+    }
+    if (!pendienteReiniciar) {
+        pendienteReiniciar = true;
+        mostrarMensaje("Presione Borrar todo otra vez para confirmar. Se eliminarán cuentas, fotos y videos.", true);
+        return;
+    }
+    Object.keys(grafo.vertices).forEach(function (v) {
+        grafo.borrarVertice(v);
+    });
+    vaciarMedia();
+    estudiantes = {};
+    solicitudes = [];
+    notificaciones = [];
+    mensajes = [];
+    contenidos = [];
+    activo = "";
+    verPerfil = "";
+    cerrarOverlay();
+    milimpiar();
+    milimpiarcrear();
+    actualizarTodo();
+    mimostrar("inicio");
+    mostrarMensaje("Se borraron todos los datos.");
+}
+
+document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") {
+        cerrarOverlay();
+    }
+});
+
+if (typeof Grafo === "undefined") {
+    mostrarMensaje("No se encontró grafo.js. Descomprima el zip y deje index.html y grafo.js en la misma carpeta.", true);
+} else {
+    abrirDB().then(function () {
+        modoEdicion(false);
+        mitipo("publicacion");
+        prepararArrastre();
+        if (EN_LINEA) {
+            // En línea: los datos vienen de Supabase (nube.js)
+            document.body.classList.add("en-linea");
+            txtLoginUsuario.placeholder = "Correo electrónico";
+            txtLoginUsuario.type = "email";
+            iniciarNube().catch(function (e) {
+                console.error(e);
+                mostrarMensaje("No se pudo conectar con la base de datos en línea.", true);
+            });
+            return;
+        }
+        cargar();
+        verPerfil = activo;
+        mimostrar("inicio");
+        actualizarTodo();
+        if (activo !== "") {
+            prepararNotificaciones();
+        }
+        // Se abrió tocando una notificación de mensaje: ir directo a ese chat
+        const deChat = /^#chat=(.+)$/.exec(location.hash);
+        if (deChat && activo !== "" && estudiantes[decodeURIComponent(deChat[1])]) {
+            abrirChat(decodeURIComponent(deChat[1]));
+            history.replaceState(null, "", location.pathname);
+        }
+    });
+}
+</script>
+</body>
+</html>

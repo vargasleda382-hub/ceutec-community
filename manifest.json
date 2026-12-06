@@ -1,0 +1,14 @@
+{
+  "name": "Ceutec Community",
+  "short_name": "Ceutec",
+  "description": "La red social de los estudiantes de Ceutec.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "lang": "es",
+  "icons": [
+    { "src": "icono.png", "sizes": "128x117", "type": "image/png", "purpose": "any" }
+  ]
+}
