@@ -86,6 +86,18 @@ button, .nav-item, .accion { touch-action: manipulation; }
 .chat-escribir input:focus { border-color: var(--rojo); }
 .chat-escribir button { border-radius: 50%; width: 42px; height: 42px; flex-shrink: 0; background: var(--rojo); color: #fff; border: 0; font-size: 1.05rem; }
 .chat-escribir button:disabled { opacity: .45; }
+/* "Escribiendo...": tres puntitos que saltan mientras la otra persona escribe */
+.burbuja.escribiendo { display: flex; gap: 4px; align-items: center; padding: 11px 14px; animation: aparecer .2s ease-out; }
+.burbuja.escribiendo span { width: 7px; height: 7px; border-radius: 50%; background: #9a9a9a; animation: puntos 1.2s infinite ease-in-out; }
+.burbuja.escribiendo span:nth-child(2) { animation-delay: .15s; }
+.burbuja.escribiendo span:nth-child(3) { animation-delay: .3s; }
+@keyframes puntos { 0%, 60%, 100% { transform: translateY(0); opacity: .4; } 30% { transform: translateY(-4px); opacity: 1; } }
+.escribiendo-txt { color: var(--rojo) !important; font-weight: 600; }
+/* Comentarios: se ven solo al tocar "Ver los N comentarios" */
+.ver-comentarios { padding: 0; font-size: .87rem; color: #737373; }
+.lista-comentarios { display: flex; flex-direction: column; gap: 6px; margin: 6px 0 2px; animation: aparecer .2s ease-out; }
+.lista-comentarios .cuando { color: #8e8e8e; font-size: .75rem; margin-left: 6px; }
+.form-comentario { animation: aparecer .2s ease-out; }
 /* Historias: la barra roja se acorta mientras corre el tiempo de verla */
 .barras-historia { display: flex; gap: 4px; padding: 10px 16px 2px; }
 .barra-h { flex: 1; height: 3px; background: #e9e9e9; border-radius: 3px; overflow: hidden; }
@@ -1240,20 +1252,44 @@ function crearGrilla(lista) {
     return g;
 }
 
-function dibujarComentarios(lista, c, todos) {
+// Comentarios: solo se ve cuántos hay ("Ver los 5 comentarios"); al tocarlo se abre la lista.
+// Lo abierto se recuerda por publicación, así no se cierra cuando llega algo nuevo en tiempo real.
+const comentariosAbiertos = {};
+let comentandoEn = "";   // publicación en la que se está escribiendo un comentario
+
+function textoVerComentarios(n) {
+    return n === 1 ? "Ver 1 comentario" : "Ver los " + n + " comentarios";
+}
+
+function dibujarComentarios(lista, c, alCambiar) {
     lista.innerHTML = "";
-    const visibles = todos ? c.comentarios : c.comentarios.slice(-2);
-    if (visibles.length < c.comentarios.length) {
-        const ver = el("div", "small text-muted enlace", "Ver los " + c.comentarios.length + " comentarios");
-        ver.onclick = function () { dibujarComentarios(lista, c, true); };
-        lista.appendChild(ver);
+    const n = c.comentarios.length;
+    if (n === 0) {
+        return;
     }
-    visibles.forEach(function (k) {
+    const abierto = !!comentariosAbiertos[c.id];
+    const ver = el("button", "btn-texto ver-comentarios", abierto ? "Ocultar comentarios (" + n + ")" : textoVerComentarios(n));
+    ver.type = "button";
+    ver.onclick = function () {
+        comentariosAbiertos[c.id] = !abierto;
+        dibujarComentarios(lista, c, alCambiar);
+        if (alCambiar) alCambiar(!abierto);
+    };
+    lista.appendChild(ver);
+    if (!abierto) {
+        return;
+    }
+    const caja = el("div", "lista-comentarios");
+    c.comentarios.forEach(function (k) {
         const linea = el("div", "small dato");
-        linea.appendChild(el("strong", "", k.autor + " "));
-        linea.appendChild(document.createTextNode(k.texto));
-        lista.appendChild(linea);
+        const autor = el("strong", "enlace", k.autor);
+        autor.onclick = function () { irPerfil(k.autor); };
+        linea.appendChild(autor);
+        linea.appendChild(document.createTextNode(" " + k.texto));
+        linea.appendChild(el("span", "cuando text-nowrap", tiempo(k.fecha)));
+        caja.appendChild(linea);
     });
+    lista.appendChild(caja);
 }
 
 // ---------- Notificaciones ----------
@@ -1266,6 +1302,21 @@ const TEXTOS_AVISO = {
     comentario: "comentó: ",
     respuesta: "respondió a tu historia: "
 };
+const NOMBRE_TIPO = { publicacion: "publicación", historia: "historia", reel: "reel" };
+
+// "le gustó tu reel.", "comentó tu historia: ", "comentó tu publicación: "... según lo que se publicó
+function textoAviso(n) {
+    const c = n.contenido ? buscarContenido(n.contenido) : null;
+    const tipo = c ? c.tipo : (n.tipo === "likeHistoria" || n.tipo === "respuesta" ? "historia" : "publicacion");
+    const cosa = "tu " + (NOMBRE_TIPO[tipo] || "publicación");
+    if (n.tipo === "like" || n.tipo === "likeHistoria") {
+        return "le gustó " + cosa + ".";
+    }
+    if (n.tipo === "comentario" || n.tipo === "respuesta") {
+        return "comentó " + cosa + ": ";
+    }
+    return TEXTOS_AVISO[n.tipo] || "";
+}
 
 function notificar(para, tipo, contenidoId, texto) {
     if (para === activo || estudiantes[para] === undefined) {
@@ -1312,8 +1363,13 @@ function comentar(c, entrada, lista) {
     c.comentarios.push({ autor: activo, texto: texto, fecha: Date.now() });
     notificar(c.autor, "comentario", c.id, texto);
     entrada.value = "";
+    // Al publicar, la caja para escribir se esconde y se abre la lista para ver el comentario
+    comentandoEn = "";
+    entrada.blur();
+    if (entrada.closest(".form-comentario")) entrada.closest(".form-comentario").classList.add("d-none");
+    comentariosAbiertos[c.id] = true;
     guardar();
-    dibujarComentarios(lista, c, true);
+    dibujarComentarios(lista, c);
 }
 
 // "Seguir" junto al nombre, como en Instagram (no hace falta entrar al perfil)
@@ -1368,7 +1424,7 @@ function compartir(c) {
 }
 
 // Barra de me gusta, comentar, compartir y guardar. Se actualiza en su lugar, sin redibujar la pantalla.
-function crearAcciones(c, entrada) {
+function crearAcciones(c, alComentar) {
     c.likes = c.likes || [];
     const caja = el("div");
     const barra = el("div", "acciones");
@@ -1404,7 +1460,7 @@ function crearAcciones(c, entrada) {
     });
     marcador.classList.add("ms-auto");
     barra.appendChild(corazon);
-    barra.appendChild(crearAccion("chat", "Comentar", function () { entrada.focus(); }));
+    barra.appendChild(crearAccion("chat", "Comentar", alComentar));
     barra.appendChild(crearAccion("send", "Compartir", function () { compartir(c); }));
     // Botón de descarga solo si el creador lo permite (YouTube no se puede descargar)
     if (esDescargable(c) && !c.youtube) {
@@ -1418,7 +1474,7 @@ function crearAcciones(c, entrada) {
 }
 
 function crearEntradaComentario(placeholder, enviar) {
-    const form = el("div", "d-flex align-items-center gap-2 border-top pt-2 mt-1");
+    const form = el("div", "form-comentario d-flex align-items-center gap-2 border-top pt-2 mt-1");
     const entrada = el("input", "form-control form-control-sm border-0 px-0");
     entrada.type = "text";
     entrada.placeholder = placeholder;
@@ -1530,7 +1586,22 @@ function crearPublicacion(c, enModal) {
 
     const lista = el("div", "mb-1");
     const comentario = crearEntradaComentario("Añade un comentario...", function () { comentar(c, comentario.entrada, lista); });
-    const acciones = crearAcciones(c, comentario.entrada);
+    // La caja para comentar aparece solo al tocar el botón de comentar (y se esconde al publicar)
+    if (comentandoEn !== c.id) {
+        comentario.form.classList.add("d-none");
+    }
+    const acciones = crearAcciones(c, function () {
+        if (activo === "") {
+            mostrarMensaje("Inicie sesión para comentar.", true);
+            return;
+        }
+        const oculta = comentario.form.classList.contains("d-none");
+        comentario.form.classList.toggle("d-none", !oculta);
+        comentandoEn = oculta ? c.id : "";
+        if (oculta) {
+            comentario.entrada.focus();
+        }
+    });
     art.appendChild(crearMediaDobleToque(c, acciones.darLike));
     const pie = el("div");
     pie.appendChild(acciones);
@@ -1540,7 +1611,7 @@ function crearPublicacion(c, enModal) {
         desc.appendChild(document.createTextNode(c.texto));
         pie.appendChild(desc);
     }
-    dibujarComentarios(lista, c, false);
+    dibujarComentarios(lista, c);
     pie.appendChild(lista);
     pie.appendChild(comentario.form);
     art.appendChild(pie);
@@ -1746,25 +1817,33 @@ function mostrarHistoria(u, i) {
         if (c.texto) {
             pie.appendChild(el("p", "pt-2 mb-0 dato", c.texto));
         }
-        // Responder a la historia (queda como comentario de esa historia)
-        const respuesta = crearEntradaComentario("Responder a " + u + "...", function () {
+        // Comentarios de la historia: "Ver los N comentarios"; mientras se leen, la historia espera
+        const listaHistoria = el("div", "mb-1");
+        const alVerComentarios = function (abierto) { pausarHistoria("comentarios", abierto); };
+        comentariosAbiertos[c.id] = false;
+        // Comentar la historia (le llega "comentó tu historia")
+        const respuesta = crearEntradaComentario("Comentar la historia de " + u + "...", function () {
             const texto = respuesta.entrada.value.trim();
             if (texto === "") {
                 return;
             }
             c.comentarios.push({ autor: activo, texto: texto, fecha: Date.now() });
-            notificar(c.autor, "respuesta", c.id, texto);
+            notificar(c.autor, "comentario", c.id, texto);
             respuesta.entrada.value = "";
+            respuesta.entrada.blur();
             guardar();
-            mostrarMensaje("Respuesta enviada a " + u + ".");
+            dibujarComentarios(listaHistoria, c, alVerComentarios);
+            mostrarMensaje("Comentario enviado a " + u + ".");
         });
         if (u !== activo) {
             pie.appendChild(respuesta.form);
         }
-        // Mientras escribe una respuesta, la historia espera
+        // Mientras escribe un comentario, la historia espera
         respuesta.entrada.addEventListener("focus", function () { pausarHistoria("escribir", true); });
         respuesta.entrada.addEventListener("blur", function () { pausarHistoria("escribir", false); });
-        pie.appendChild(crearAcciones(c, respuesta.entrada));
+        pie.appendChild(crearAcciones(c, function () { respuesta.entrada.focus(); }));
+        dibujarComentarios(listaHistoria, c, alVerComentarios);
+        pie.appendChild(listaHistoria);
         cuerpo.appendChild(pie);
         const botones = el("div", "d-flex gap-2 px-3 pb-3 pt-2");
         botones.appendChild(boton("Anterior", "btn-light", anteriorHistoria));
@@ -1993,7 +2072,7 @@ function dibujarSolicitudes() {
         const nombre = el("strong", "enlace", n.de);
         nombre.onclick = function () { irPerfil(n.de); };
         texto.appendChild(nombre);
-        texto.appendChild(document.createTextNode(" " + TEXTOS_AVISO[n.tipo] + (n.texto ? "\"" + n.texto + "\"" : "") + " "));
+        texto.appendChild(document.createTextNode(" " + textoAviso(n) + (n.texto ? "\"" + n.texto + "\"" : "") + " "));
         texto.appendChild(el("span", "text-muted text-nowrap", tiempo(n.fecha)));
         fila.appendChild(texto);
         const c = n.contenido ? buscarContenido(n.contenido) : null;
@@ -2249,13 +2328,17 @@ function filaChat(u) {
     const ultimo = conv[conv.length - 1];
     const sinLeer = conv.filter(function (m) { return m.para === activo && !m.leido; }).length;
     const fila = el("div", "chat-contacto" + (sinLeer > 0 ? " no-leido" : ""));
+    fila.dataset.u = u;
     fila.onclick = function () { abrirChat(u); };
     fila.appendChild(crearAvatar(u, 52, false));
     const info = el("div", "info");
     info.appendChild(el("div", "fw-semibold text-truncate", estudiantes[u].nombre));
-    info.appendChild(el("div", "resumen", ultimo
+    const normal = ultimo
         ? (ultimo.de === activo ? "Tú: " : "") + ultimo.texto
-        : "@" + u + " · Toca para escribirle"));
+        : "@" + u + " · Toca para escribirle";
+    const resumen = el("div", "resumen" + (estaEscribiendo(u) ? " escribiendo-txt" : ""), estaEscribiendo(u) ? "Escribiendo..." : normal);
+    resumen.dataset.normal = normal;
+    info.appendChild(resumen);
     fila.appendChild(info);
     if (ultimo) {
         const lado = el("div", "lado");
@@ -2287,17 +2370,18 @@ function dibujarConversacion(caja, u) {
     volver.type = "button";
     volver.title = "Volver";
     volver.appendChild(icono("arrow-left"));
-    volver.onclick = function () { chatCon = ""; dibujarChat(); };
+    volver.onclick = function () { dejarDeEscribir(u); chatCon = ""; dibujarChat(); };
     enc.appendChild(volver);
     enc.appendChild(crearAvatar(u, 40, false, function () { irPerfil(u); }));
     const quien = el("div", "flex-grow-1 dato enlace");
     quien.onclick = function () { irPerfil(u); };
     quien.appendChild(el("div", "fw-bold", estudiantes[u].nombre));
-    quien.appendChild(el("div", "small text-muted", "@" + u));
+    quien.appendChild(el("div", "small text-muted chat-sub" + (estaEscribiendo(u) ? " escribiendo-txt" : ""), estaEscribiendo(u) ? "escribiendo..." : "@" + u));
     enc.appendChild(quien);
     caja.appendChild(enc);
 
     const zona = el("div", "chat-mensajes");
+    zona.dataset.con = u;
     caja.appendChild(zona);
     const conv = conversacion(u);
     if (conv.length === 0) {
@@ -2328,6 +2412,9 @@ function dibujarConversacion(caja, u) {
         b.appendChild(hora);
         zona.appendChild(b);
     });
+    if (estaEscribiendo(u)) {
+        zona.appendChild(crearPuntosEscribiendo());
+    }
 
     const form = el("form", "chat-escribir");
     const entrada = el("input");
@@ -2342,11 +2429,25 @@ function dibujarConversacion(caja, u) {
     enviar.title = "Enviar";
     enviar.disabled = true;
     enviar.appendChild(icono("send-fill"));
-    entrada.oninput = function () { enviar.disabled = entrada.value.trim() === ""; };
+    entrada.oninput = function (e) {
+        enviar.disabled = entrada.value.trim() === "";
+        // Solo cuando la persona teclea (no cuando se recupera el borrador al redibujar)
+        if (e.isTrusted) avisarQueEscribo(entrada, u);
+    };
+    entrada.onblur = function () {
+        // Si el chat solo se redibujó (llegó algo nuevo) y sigue escribiendo, no se apagan los puntitos
+        setTimeout(function () {
+            const nueva = document.querySelector("#chat .chat-escribir input");
+            if (!(nueva && nueva.dataset.con === u && document.activeElement === nueva)) {
+                dejarDeEscribir(u);
+            }
+        }, 60);
+    };
     form.onsubmit = function (e) {
         e.preventDefault();
         const texto = entrada.value.trim();
         if (texto === "") return;
+        dejarDeEscribir(u);
         mensajes.push({ id: nuevoId("msg"), de: activo, para: u, texto: texto, fecha: Date.now(), leido: false, nueva: true });
         entrada.value = "";
         dibujarChat();
@@ -2460,21 +2561,147 @@ function avisarMensaje(m) {
 }
 
 function mostrarAvisoChat(m, titulo) {
+    mostrarAviso(m.de, titulo, m.texto, "chat-dots-fill", function () { abrirChat(m.de); });
+}
+
+// Cartelito arriba de la pantalla (mensajes, me gusta, comentarios...). Al tocarlo hace "alTocar".
+function mostrarAviso(de, titulo, cuerpo, nombreIcono, alTocar) {
     let caja = document.getElementById("avisoChat");
     if (caja) caja.remove();
     caja = el("div", "aviso-chat");
     caja.id = "avisoChat";
     caja.setAttribute("role", "status");
-    caja.appendChild(crearAvatar(m.de, 42, false));
+    caja.appendChild(crearAvatar(de, 42, false));
     const texto = el("div", "info");
     texto.appendChild(el("div", "fw-bold text-truncate", titulo));
-    texto.appendChild(el("div", "text-truncate", m.texto));
+    texto.appendChild(el("div", "text-truncate", cuerpo));
     caja.appendChild(texto);
-    caja.appendChild(icono("chat-dots-fill", "text-danger fs-5"));
-    caja.onclick = function () { caja.remove(); abrirChat(m.de); };
+    caja.appendChild(icono(nombreIcono, "text-danger fs-5"));
+    caja.onclick = function () { caja.remove(); alTocar(); };
     document.body.appendChild(caja);
     setTimeout(function () { if (caja.isConnected) caja.classList.add("saliendo"); }, 4500);
     setTimeout(function () { caja.remove(); }, 5000);
+}
+
+// Alguien dio me gusta, comentó, me siguió...: suena, aparece el cartelito y, si la página
+// no está a la vista, la notificación del sistema ("pepe comentó tu reel: ...")
+function avisarNotificacion(n) {
+    if (!estudiantes[n.de]) return;
+    sonarMensaje();
+    if (navigator.vibrate) navigator.vibrate(120);
+    const titulo = estudiantes[n.de].nombre + " (@" + n.de + ")";
+    const cuerpo = textoAviso(n) + (n.texto ? "\"" + n.texto + "\"" : "");
+    const esLike = n.tipo === "like" || n.tipo === "likeHistoria";
+    const nombreIcono = esLike ? "heart-fill" : (n.tipo === "comentario" || n.tipo === "respuesta") ? "chat-fill" : "person-plus-fill";
+    const abrir = function () {
+        if (n.contenido && buscarContenido(n.contenido)) {
+            abrirContenido(n.contenido);
+        } else {
+            mimostrar("solicitudes");
+        }
+    };
+    mostrarAviso(n.de, titulo, cuerpo, nombreIcono, abrir);
+    if (estadoNotificaciones() === "granted" && (document.hidden || !document.hasFocus())) {
+        const opciones = { body: cuerpo, icon: "icono.png", badge: "icono.png", tag: "aviso-" + n.id, data: { contenido: n.contenido || "" } };
+        if (registroSW && registroSW.showNotification) {
+            registroSW.showNotification(titulo, opciones).catch(function () {});
+        } else {
+            try {
+                const aviso = new Notification(titulo, opciones);
+                aviso.onclick = function () { window.focus(); abrir(); aviso.close(); };
+            } catch (e) {
+            }
+        }
+    }
+}
+
+// ---------- "Escribiendo...": solo mientras la persona escribe en mi conversación ----------
+// En línea el aviso viaja por el tiempo real de Supabase (nube.js); en modo local, entre pestañas.
+const escribiendoDe = {};        // usuario -> hasta cuándo se muestran los puntitos
+let ultimoAvisoEscribiendo = 0;
+const canalEscribiendo = ("BroadcastChannel" in window) ? new BroadcastChannel("ceutec-escribiendo") : null;
+if (canalEscribiendo) {
+    canalEscribiendo.onmessage = function (e) { if (!EN_LINEA) recibirEscribiendo(e.data); };
+}
+
+function enviarEscribiendo(para, escribiendo) {
+    if (activo === "") return;
+    const datos = { de: activo, para: para, escribiendo: escribiendo };
+    if (EN_LINEA) {
+        enviarEscribiendoNube(datos);
+    } else if (canalEscribiendo) {
+        canalEscribiendo.postMessage(datos);
+    }
+}
+
+// Se llama con cada tecla: avisa "estoy escribiendo" (como mucho cada 1.5 s) o "ya no" si borró todo
+function avisarQueEscribo(entrada, u) {
+    const hayTexto = entrada.value.trim() !== "";
+    const ahora = Date.now();
+    if (hayTexto && ahora - ultimoAvisoEscribiendo > 1500) {
+        ultimoAvisoEscribiendo = ahora;
+        enviarEscribiendo(u, true);
+    } else if (!hayTexto) {
+        dejarDeEscribir(u);
+    }
+}
+
+function dejarDeEscribir(u) {
+    if (ultimoAvisoEscribiendo === 0) return;
+    ultimoAvisoEscribiendo = 0;
+    enviarEscribiendo(u, false);
+}
+
+function estaEscribiendo(u) {
+    return escribiendoDe[u] !== undefined && escribiendoDe[u] > Date.now();
+}
+
+function recibirEscribiendo(d) {
+    if (!d || d.para !== activo || d.de === activo || !estudiantes[d.de]) return;
+    if (d.escribiendo) {
+        // Si deja de teclear sin avisar (cerró la app, se fue), los puntitos se quitan solos
+        escribiendoDe[d.de] = Date.now() + 4000;
+        setTimeout(function () { pintarEscribiendo(d.de); }, 4100);
+    } else {
+        delete escribiendoDe[d.de];
+    }
+    pintarEscribiendo(d.de);
+}
+
+function crearPuntosEscribiendo() {
+    const b = el("div", "burbuja suya escribiendo");
+    b.title = "Escribiendo...";
+    b.appendChild(el("span"));
+    b.appendChild(el("span"));
+    b.appendChild(el("span"));
+    return b;
+}
+
+// Pone o quita los puntitos sin redibujar el chat (no se pierde lo que yo esté escribiendo)
+function pintarEscribiendo(u) {
+    const si = estaEscribiendo(u);
+    const zona = document.querySelector("#chat .chat-mensajes");
+    if (zona && zona.dataset.con === u) {
+        let puntos = zona.querySelector(".escribiendo");
+        const abajo = zona.scrollHeight - zona.scrollTop - zona.clientHeight < 80;
+        if (si && !puntos) {
+            zona.appendChild(crearPuntosEscribiendo());
+            if (abajo) zona.scrollTop = zona.scrollHeight;
+        } else if (!si && puntos) {
+            puntos.remove();
+        }
+        const sub = document.querySelector("#chat .chat-sub");
+        if (sub) {
+            sub.textContent = si ? "escribiendo..." : "@" + u;
+            sub.classList.toggle("escribiendo-txt", si);
+        }
+    }
+    document.querySelectorAll("#chat .chat-contacto").forEach(function (fila) {
+        if (fila.dataset.u !== u) return;
+        const r = fila.querySelector(".resumen");
+        r.textContent = si ? "Escribiendo..." : r.dataset.normal;
+        r.classList.toggle("escribiendo-txt", si);
+    });
 }
 
 // Otra pestaña guardó cambios: se recargan los datos sin cambiar la sesión de esta pestaña
@@ -2483,6 +2710,8 @@ window.addEventListener("storage", function (e) {
     const yo = activo;
     const vistos = {};
     mensajes.forEach(function (m) { vistos[m.id || (m.de + m.fecha)] = true; });
+    const avisosVistos = {};
+    notificaciones.forEach(function (n) { avisosVistos[n.id] = true; });
     cargar();
     activo = estudiantes[yo] ? yo : "";
     if (activo === "") {
@@ -2498,11 +2727,19 @@ window.addEventListener("storage", function (e) {
     }
     actualizarBadge();
     nuevos.forEach(avisarMensaje);
+    notificaciones.filter(function (n) { return n.para === activo && !n.leida && !avisosVistos[n.id]; }).forEach(avisarNotificacion);
 });
 
 if ("serviceWorker" in navigator) {
     navigator.serviceWorker.addEventListener("message", function (e) {
-        if (e.data && e.data.abrirChat && activo !== "") abrirChat(e.data.abrirChat);
+        if (!e.data || activo === "") return;
+        if (e.data.abrirChat) {
+            abrirChat(e.data.abrirChat);
+        } else if (e.data.abrirContenido && buscarContenido(e.data.abrirContenido)) {
+            abrirContenido(e.data.abrirContenido);
+        } else if (e.data.abrirActividad) {
+            mimostrar("solicitudes");
+        }
     });
 }
 

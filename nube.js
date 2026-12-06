@@ -220,6 +220,8 @@ async function recargarNube() {
     const yo = miPerfil.usuario;
     const vistos = {};
     mensajes.forEach(function (m) { vistos[claveMensaje(m)] = true; });
+    const avisosVistos = {};
+    notificaciones.forEach(function (n) { avisosVistos[n.id] = true; });
 
     estudiantes = {};
     datos.perfiles.forEach(function (p) {
@@ -277,8 +279,12 @@ async function recargarNube() {
     }
     // Recargas siguientes: avisar mensajes nuevos y redibujar sin borrar lo que se esté escribiendo
     const nuevos = mensajes.filter(function (m) { return m.para === activo && !m.leido && !vistos[claveMensaje(m)]; });
+    // Me gusta, comentarios, seguidores nuevos... (se miran antes de redibujar, porque al ver la pantalla quedan leídos)
+    const avisosNuevos = notificaciones.filter(function (n) { return n.para === activo && !n.leida && !avisosVistos[n.id]; });
+    nuevos.forEach(function (m) { delete escribiendoDe[m.de]; }); // ya llegó su mensaje: fuera los puntitos
     redibujarSinMolestar();
     nuevos.forEach(avisarMensaje);
+    avisosNuevos.forEach(avisarNotificacion);
 }
 
 function redibujarSinMolestar() {
@@ -309,8 +315,10 @@ let respaldoNube = null;
 
 function escucharNube() {
     if (canalNube) return;
-    canalNube = NUBE.channel("ceutec-cambios")
+    canalNube = NUBE.channel("ceutec-cambios", { config: { broadcast: { self: false } } })
         .on("postgres_changes", { event: "*", schema: "public" }, function () { programarRecargaNube(); })
+        // "Escribiendo...": aviso al momento, no se guarda en la base de datos
+        .on("broadcast", { event: "escribiendo" }, function (m) { recibirEscribiendo(m.payload); })
         .subscribe(function (estado) { if (estado === "SUBSCRIBED") programarRecargaNube(0); });
     if (respaldoNube === null) {
         // Respaldo por si el tiempo real se corta: revisar cada 20 segundos y al volver a la pestaña
@@ -318,6 +326,12 @@ function escucharNube() {
         document.addEventListener("visibilitychange", function () {
             if (document.visibilityState === "visible") programarRecargaNube(0);
         });
+    }
+}
+
+function enviarEscribiendoNube(datos) {
+    if (canalNube) {
+        canalNube.send({ type: "broadcast", event: "escribiendo", payload: datos }).catch(function () {});
     }
 }
 

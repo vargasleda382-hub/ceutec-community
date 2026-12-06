@@ -10,14 +10,16 @@ self.addEventListener("activate", function (e) {
     e.waitUntil(self.clients.claim());
 });
 
-// Al tocar la notificación: abrir (o traer al frente) la app y abrir ese chat
+// Al tocar la notificación: abrir (o traer al frente) la app y abrir ese chat,
+// o la publicación que recibió el me gusta o el comentario
 self.addEventListener("notificationclick", function (e) {
     e.notification.close();
-    const de = (e.notification.data && e.notification.data.de) || "";
+    const datos = e.notification.data || {};
+    const de = datos.de || "";
     e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (lista) {
         for (const cliente of lista) {
             if ("focus" in cliente) {
-                cliente.postMessage({ abrirChat: de });
+                cliente.postMessage(de ? { abrirChat: de } : datos.contenido ? { abrirContenido: datos.contenido } : { abrirActividad: true });
                 return cliente.focus();
             }
         }
