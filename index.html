@@ -93,11 +93,24 @@ button, .nav-item, .accion { touch-action: manipulation; }
 .burbuja.escribiendo span:nth-child(3) { animation-delay: .3s; }
 @keyframes puntos { 0%, 60%, 100% { transform: translateY(0); opacity: .4; } 30% { transform: translateY(-4px); opacity: 1; } }
 .escribiendo-txt { color: var(--rojo) !important; font-weight: 600; }
-/* Comentarios: se ven solo al tocar "Ver los N comentarios" */
+/* Comentarios: ventana que se abre encima (en el teléfono sube desde abajo) */
 .ver-comentarios { padding: 0; font-size: .87rem; color: #737373; }
-.lista-comentarios { display: flex; flex-direction: column; gap: 6px; margin: 6px 0 2px; animation: aparecer .2s ease-out; }
-.lista-comentarios .cuando { color: #8e8e8e; font-size: .75rem; margin-left: 6px; }
-.form-comentario { animation: aparecer .2s ease-out; }
+.hoja-fondo { position: fixed; inset: 0; background: rgba(0, 0, 0, .55); z-index: 1070; display: flex; align-items: flex-end; justify-content: center; animation: fundido .2s ease-out; }
+.hoja-comentarios { background: #fff; width: 100%; max-width: 560px; height: 78vh; height: 78dvh; border-radius: 18px 18px 0 0; display: flex; flex-direction: column; animation: subirHoja .28s cubic-bezier(.2, .8, .2, 1); padding-bottom: env(safe-area-inset-bottom); }
+@media (min-width: 768px) {
+    .hoja-fondo { align-items: center; padding: 16px; }
+    .hoja-comentarios { border-radius: 16px; height: min(640px, 86vh); }
+}
+@keyframes subirHoja { from { transform: translateY(48px); opacity: 0; } to { transform: none; opacity: 1; } }
+.hoja-enc { position: relative; text-align: center; font-weight: 700; padding: 14px 48px; border-bottom: 1px solid var(--borde); }
+.hoja-enc::before { content: ""; position: absolute; top: 6px; left: 50%; width: 38px; height: 4px; margin-left: -19px; border-radius: 4px; background: #dbdbdb; }
+.hoja-enc button { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: 0; font-size: 1.5rem; line-height: 1; padding: 4px 8px; color: #262626; }
+.hoja-lista { flex: 1; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 16px; }
+.hoja-com { display: flex; gap: 10px; align-items: flex-start; font-size: .92rem; animation: aparecer .2s ease-out; }
+.hoja-com .cuando { display: block; color: #8e8e8e; font-size: .75rem; margin-top: 2px; }
+.hoja-form { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-top: 1px solid var(--borde); }
+.hoja-form input { flex: 1; min-width: 0; border: 1px solid var(--borde); border-radius: 22px; padding: 9px 16px; outline: none; }
+.hoja-form input:focus { border-color: var(--rojo); }
 /* Historias: la barra roja se acorta mientras corre el tiempo de verla */
 .barras-historia { display: flex; gap: 4px; padding: 10px 16px 2px; }
 .barra-h { flex: 1; height: 3px; background: #e9e9e9; border-radius: 3px; overflow: hidden; }
@@ -530,10 +543,10 @@ main > section:not(.d-none) { animation: aparecer .3s ease-out; }
 </div>
 </div>
 
-<script src="grafo.js" charset="utf-8"></script>
+<script src="grafo.js?v=20261206b" charset="utf-8"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js" charset="utf-8"></script>
-<script src="nube.js" charset="utf-8"></script>
+<script src="config.js?v=20261206b" charset="utf-8"></script>
+<script src="nube.js?v=20261206b" charset="utf-8"></script>
 <script>
 // La clase Grafo NO es dirigida (union crea la arista en los dos sentidos) y no se modificó.
 // Para representar "ana sigue a luis" (que sí tiene dirección) cada estudiante tiene DOS vértices:
@@ -1252,44 +1265,139 @@ function crearGrilla(lista) {
     return g;
 }
 
-// Comentarios: solo se ve cuántos hay ("Ver los 5 comentarios"); al tocarlo se abre la lista.
-// Lo abierto se recuerda por publicación, así no se cierra cuando llega algo nuevo en tiempo real.
-const comentariosAbiertos = {};
-let comentandoEn = "";   // publicación en la que se está escribiendo un comentario
-
+// Comentarios: debajo de la publicación solo se ve cuántos hay ("Ver los 5 comentarios").
+// Al tocarlo, o al tocar el botón de comentar, se abre encima una ventana con todos los
+// comentarios y la barra para escribir.
 function textoVerComentarios(n) {
     return n === 1 ? "Ver 1 comentario" : "Ver los " + n + " comentarios";
 }
 
-function dibujarComentarios(lista, c, alCambiar) {
+// lista: donde va el botón "Ver los N comentarios". alAbrir(true/false): avisa cuando se abre o
+// se cierra la ventana (las historias se pausan mientras tanto).
+function dibujarComentarios(lista, c, alAbrir) {
     lista.innerHTML = "";
     const n = c.comentarios.length;
     if (n === 0) {
         return;
     }
-    const abierto = !!comentariosAbiertos[c.id];
-    const ver = el("button", "btn-texto ver-comentarios", abierto ? "Ocultar comentarios (" + n + ")" : textoVerComentarios(n));
+    const ver = el("button", "btn-texto ver-comentarios", textoVerComentarios(n));
     ver.type = "button";
-    ver.onclick = function () {
-        comentariosAbiertos[c.id] = !abierto;
-        dibujarComentarios(lista, c, alCambiar);
-        if (alCambiar) alCambiar(!abierto);
-    };
+    ver.onclick = function () { abrirComentarios(c, lista, alAbrir); };
     lista.appendChild(ver);
-    if (!abierto) {
+}
+
+let hojaComentarios = null;   // ventana de comentarios abierta: { id, fondo, lista, entrada, listaPub, alAbrir }
+
+function abrirComentarios(c, listaPub, alAbrir) {
+    if (activo === "") {
+        mostrarMensaje("Inicie sesión para comentar.", true);
         return;
     }
-    const caja = el("div", "lista-comentarios");
-    c.comentarios.forEach(function (k) {
-        const linea = el("div", "small dato");
-        const autor = el("strong", "enlace", k.autor);
-        autor.onclick = function () { irPerfil(k.autor); };
-        linea.appendChild(autor);
-        linea.appendChild(document.createTextNode(" " + k.texto));
-        linea.appendChild(el("span", "cuando text-nowrap", tiempo(k.fecha)));
-        caja.appendChild(linea);
+    cerrarComentarios();
+    const fondo = el("div", "hoja-fondo");
+    const hoja = el("div", "hoja-comentarios");
+    hoja.setAttribute("role", "dialog");
+    hoja.setAttribute("aria-label", "Comentarios");
+    const enc = el("div", "hoja-enc", "Comentarios");
+    const cerrar = el("button");
+    cerrar.type = "button";
+    cerrar.title = "Cerrar";
+    cerrar.setAttribute("aria-label", "Cerrar");
+    cerrar.appendChild(icono("x-lg"));
+    cerrar.onclick = cerrarComentarios;
+    enc.appendChild(cerrar);
+    hoja.appendChild(enc);
+    const lista = el("div", "hoja-lista");
+    hoja.appendChild(lista);
+
+    const form = el("form", "hoja-form");
+    form.appendChild(crearAvatar(activo, 34, false));
+    const entrada = el("input");
+    entrada.type = "text";
+    entrada.placeholder = "Añade un comentario para " + c.autor + "...";
+    entrada.maxLength = 200;
+    entrada.enterKeyHint = "send";
+    entrada.autocomplete = "off";
+    const publicar = el("button", "btn-texto text-danger", "Publicar");
+    publicar.type = "submit";
+    publicar.disabled = true;
+    entrada.oninput = function () { publicar.disabled = entrada.value.trim() === ""; };
+    form.onsubmit = function (e) {
+        e.preventDefault();
+        const texto = entrada.value.trim();
+        if (texto === "") return;
+        const actual = buscarContenido(c.id) || c;
+        actual.comentarios.push({ autor: activo, texto: texto, fecha: Date.now() });
+        notificar(actual.autor, "comentario", actual.id, texto);
+        entrada.value = "";
+        publicar.disabled = true;
+        guardar();
+        pintarHojaComentarios(true);
+        if (hojaComentarios && hojaComentarios.listaPub) {
+            dibujarComentarios(hojaComentarios.listaPub, actual, alAbrir);
+        }
+    };
+    form.appendChild(entrada);
+    form.appendChild(publicar);
+    hoja.appendChild(form);
+    fondo.appendChild(hoja);
+    // Tocar fuera de la ventana la cierra
+    fondo.addEventListener("click", function (e) { if (e.target === fondo) cerrarComentarios(); });
+    document.body.appendChild(fondo);
+    hojaComentarios = { id: c.id, fondo: fondo, lista: lista, entrada: entrada, listaPub: listaPub, alAbrir: alAbrir };
+    if (alAbrir) alAbrir(true);
+    pintarHojaComentarios(true);
+    entrada.focus();
+}
+
+// Dibuja la lista de la ventana (también cuando llega un comentario nuevo en tiempo real)
+function pintarHojaComentarios(alFinal) {
+    if (!hojaComentarios) return;
+    const c = buscarContenido(hojaComentarios.id);
+    if (!c) {
+        cerrarComentarios(); // la publicación se borró o la historia venció
+        return;
+    }
+    const lista = hojaComentarios.lista;
+    const abajo = alFinal || lista.scrollHeight - lista.scrollTop - lista.clientHeight < 60;
+    lista.innerHTML = "";
+    // La descripción del autor va primero, como en Instagram
+    if (c.texto) {
+        lista.appendChild(crearLineaComentario(c.autor, c.texto, c.fecha));
+        lista.lastChild.classList.add("border-bottom", "pb-3");
+    }
+    const visibles = c.comentarios.filter(function (k) { return estudiantes[k.autor] !== undefined; });
+    if (visibles.length === 0) {
+        const vacio = el("div", "text-center text-muted my-auto");
+        vacio.appendChild(el("div", "fw-semibold text-dark fs-5", "Todavía no hay comentarios"));
+        vacio.appendChild(el("div", "small", "Sé el primero en comentar."));
+        lista.appendChild(vacio);
+    }
+    visibles.forEach(function (k) {
+        lista.appendChild(crearLineaComentario(k.autor, k.texto, k.fecha));
     });
-    lista.appendChild(caja);
+    if (abajo) lista.scrollTop = lista.scrollHeight;
+}
+
+function crearLineaComentario(autor, texto, fecha) {
+    const fila = el("div", "hoja-com");
+    fila.appendChild(crearAvatar(autor, 34, false, function () { cerrarComentarios(); irPerfil(autor); }));
+    const cuerpo = el("div", "dato flex-grow-1");
+    const nombre = el("strong", "enlace me-1", autor);
+    nombre.onclick = function () { cerrarComentarios(); irPerfil(autor); };
+    cuerpo.appendChild(nombre);
+    cuerpo.appendChild(document.createTextNode(texto));
+    cuerpo.appendChild(el("span", "cuando", tiempo(fecha)));
+    fila.appendChild(cuerpo);
+    return fila;
+}
+
+function cerrarComentarios() {
+    if (!hojaComentarios) return;
+    const h = hojaComentarios;
+    hojaComentarios = null;
+    h.fondo.remove();
+    if (h.alAbrir) h.alAbrir(false);
 }
 
 // ---------- Notificaciones ----------
@@ -1350,27 +1458,6 @@ function actualizarBadge() {
     }
 }
 
-function comentar(c, entrada, lista) {
-    if (activo === "") {
-        mostrarMensaje("Inicie sesión para comentar.", true);
-        return;
-    }
-    const texto = entrada.value.trim();
-    if (texto === "") {
-        mostrarMensaje("Escriba un comentario.", true);
-        return;
-    }
-    c.comentarios.push({ autor: activo, texto: texto, fecha: Date.now() });
-    notificar(c.autor, "comentario", c.id, texto);
-    entrada.value = "";
-    // Al publicar, la caja para escribir se esconde y se abre la lista para ver el comentario
-    comentandoEn = "";
-    entrada.blur();
-    if (entrada.closest(".form-comentario")) entrada.closest(".form-comentario").classList.add("d-none");
-    comentariosAbiertos[c.id] = true;
-    guardar();
-    dibujarComentarios(lista, c);
-}
 
 // "Seguir" junto al nombre, como en Instagram (no hace falta entrar al perfil)
 function crearSeguirTexto(u) {
@@ -1473,24 +1560,6 @@ function crearAcciones(c, alComentar) {
     return caja;
 }
 
-function crearEntradaComentario(placeholder, enviar) {
-    const form = el("div", "form-comentario d-flex align-items-center gap-2 border-top pt-2 mt-1");
-    const entrada = el("input", "form-control form-control-sm border-0 px-0");
-    entrada.type = "text";
-    entrada.placeholder = placeholder;
-    entrada.maxLength = 200;
-    entrada.onkeydown = function (e) {
-        if (e.key === "Enter") {
-            enviar();
-        }
-    };
-    form.appendChild(entrada);
-    const publicar = el("button", "btn-texto text-danger", "Publicar");
-    publicar.type = "button";
-    publicar.onclick = enviar;
-    form.appendChild(publicar);
-    return { form: form, entrada: entrada };
-}
 
 function crearEncabezado(c) {
     const enc = el("div", "pub-enc");
@@ -1585,23 +1654,8 @@ function crearPublicacion(c, enModal) {
     art.appendChild(enc);
 
     const lista = el("div", "mb-1");
-    const comentario = crearEntradaComentario("Añade un comentario...", function () { comentar(c, comentario.entrada, lista); });
-    // La caja para comentar aparece solo al tocar el botón de comentar (y se esconde al publicar)
-    if (comentandoEn !== c.id) {
-        comentario.form.classList.add("d-none");
-    }
-    const acciones = crearAcciones(c, function () {
-        if (activo === "") {
-            mostrarMensaje("Inicie sesión para comentar.", true);
-            return;
-        }
-        const oculta = comentario.form.classList.contains("d-none");
-        comentario.form.classList.toggle("d-none", !oculta);
-        comentandoEn = oculta ? c.id : "";
-        if (oculta) {
-            comentario.entrada.focus();
-        }
-    });
+    // Comentar abre la ventana de comentarios encima (ya no hay caja de texto debajo de la foto)
+    const acciones = crearAcciones(c, function () { abrirComentarios(c, lista); });
     art.appendChild(crearMediaDobleToque(c, acciones.darLike));
     const pie = el("div");
     pie.appendChild(acciones);
@@ -1613,7 +1667,6 @@ function crearPublicacion(c, enModal) {
     }
     dibujarComentarios(lista, c);
     pie.appendChild(lista);
-    pie.appendChild(comentario.form);
     art.appendChild(pie);
     return art;
 }
@@ -1629,6 +1682,7 @@ function abrirOverlay(titulo, dibujar) {
 }
 
 function cerrarOverlay() {
+    cerrarComentarios();
     const estabaAbierto = overlayDibujar !== null;
     overlayDibujar = null;
     historia = null;
@@ -1820,28 +1874,8 @@ function mostrarHistoria(u, i) {
         // Comentarios de la historia: "Ver los N comentarios"; mientras se leen, la historia espera
         const listaHistoria = el("div", "mb-1");
         const alVerComentarios = function (abierto) { pausarHistoria("comentarios", abierto); };
-        comentariosAbiertos[c.id] = false;
-        // Comentar la historia (le llega "comentó tu historia")
-        const respuesta = crearEntradaComentario("Comentar la historia de " + u + "...", function () {
-            const texto = respuesta.entrada.value.trim();
-            if (texto === "") {
-                return;
-            }
-            c.comentarios.push({ autor: activo, texto: texto, fecha: Date.now() });
-            notificar(c.autor, "comentario", c.id, texto);
-            respuesta.entrada.value = "";
-            respuesta.entrada.blur();
-            guardar();
-            dibujarComentarios(listaHistoria, c, alVerComentarios);
-            mostrarMensaje("Comentario enviado a " + u + ".");
-        });
-        if (u !== activo) {
-            pie.appendChild(respuesta.form);
-        }
-        // Mientras escribe un comentario, la historia espera
-        respuesta.entrada.addEventListener("focus", function () { pausarHistoria("escribir", true); });
-        respuesta.entrada.addEventListener("blur", function () { pausarHistoria("escribir", false); });
-        pie.appendChild(crearAcciones(c, function () { respuesta.entrada.focus(); }));
+        // Comentar abre la ventana de comentarios (le llega "comentó tu historia")
+        pie.appendChild(crearAcciones(c, function () { abrirComentarios(c, listaHistoria, alVerComentarios); }));
         dibujarComentarios(listaHistoria, c, alVerComentarios);
         pie.appendChild(listaHistoria);
         cuerpo.appendChild(pie);
@@ -2726,6 +2760,7 @@ window.addEventListener("storage", function (e) {
         dibujarPantalla();
     }
     actualizarBadge();
+    pintarHojaComentarios(false);
     nuevos.forEach(avisarMensaje);
     notificaciones.filter(function (n) { return n.para === activo && !n.leida && !avisosVistos[n.id]; }).forEach(avisarNotificacion);
 });
@@ -4032,7 +4067,12 @@ function mireiniciar() {
 
 document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") {
-        cerrarOverlay();
+        // Primero se cierra la ventana de comentarios; si no hay, la ventana emergente
+        if (hojaComentarios) {
+            cerrarComentarios();
+        } else {
+            cerrarOverlay();
+        }
     }
 });
 

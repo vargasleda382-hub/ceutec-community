@@ -299,6 +299,7 @@ function redibujarSinMolestar() {
     if (overlayDibujar === null) {
         dibujarLateral();
     }
+    pintarHojaComentarios(false); // si la ventana de comentarios está abierta, aparecen los nuevos
 }
 
 function programarRecargaNube(espera) {
