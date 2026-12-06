@@ -488,11 +488,13 @@ async function cambiarAccesoNube(correoNuevo, claveNueva) {
 
 async function borrarCuentaNube() {
     // Primero sus fotos y videos, después la cuenta (todo lo demás se borra en cascada)
+    // (las reglas no dejan listar la carpeta, así que se borran por el enlace de cada publicación)
     const yo = activo;
     try {
-        const lista = await NUBE.storage.from("media").list(yo, { limit: 1000 });
-        if (lista.data && lista.data.length) {
-            await NUBE.storage.from("media").remove(lista.data.map(function (a) { return yo + "/" + a.name; }));
+        const archivos = contenidos.filter(function (c) { return c.autor === yo; })
+            .map(function (c) { return rutaEnStorage(c.url); }).filter(Boolean);
+        if (archivos.length) {
+            await NUBE.storage.from("media").remove(archivos);
         }
     } catch (e) { }
     const r = await NUBE.rpc("borrar_mi_cuenta");

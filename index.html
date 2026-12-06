@@ -543,10 +543,10 @@ main > section:not(.d-none) { animation: aparecer .3s ease-out; }
 </div>
 </div>
 
-<script src="grafo.js?v=20261206b" charset="utf-8"></script>
+<script src="grafo.js?v=20261206c" charset="utf-8"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=20261206b" charset="utf-8"></script>
-<script src="nube.js?v=20261206b" charset="utf-8"></script>
+<script src="config.js?v=20261206c" charset="utf-8"></script>
+<script src="nube.js?v=20261206c" charset="utf-8"></script>
 <script>
 // La clase Grafo NO es dirigida (union crea la arista en los dos sentidos) y no se modificó.
 // Para representar "ana sigue a luis" (que sí tiene dirección) cada estudiante tiene DOS vértices:
@@ -926,6 +926,13 @@ function siguiendoDe(a) {
 
 function seguidoresDe(b) {
     return vecinos(SEGUIDOR + b, SIGUE);
+}
+
+// Amigos = se siguen los dos (esAdyacente en los dos sentidos del Grafo)
+function amigosDe(u) {
+    return siguiendoDe(u).filter(function (x) {
+        return loSigue(x, u);
+    });
 }
 
 function haySolicitud(de, para) {
@@ -1898,8 +1905,9 @@ function abrirLista(u, tipo) {
         mostrarMensaje("Esta cuenta es privada.", true);
         return;
     }
-    abrirOverlay(tipo === "seguidores" ? "Seguidores de " + u : "Seguidos por " + u, function (cuerpo) {
-        const lista = tipo === "seguidores" ? seguidoresDe(u) : siguiendoDe(u);
+    const titulos = { seguidores: "Seguidores de " + u, seguidos: "Seguidos por " + u, amigos: "Amigos de " + u };
+    abrirOverlay(titulos[tipo], function (cuerpo) {
+        const lista = tipo === "seguidores" ? seguidoresDe(u) : tipo === "amigos" ? amigosDe(u) : siguiendoDe(u);
         const caja = el("div", "px-3 py-2");
         if (lista.length === 0) {
             caja.appendChild(el("p", "text-muted my-3", "Todavía no hay nadie en esta lista."));
@@ -2105,6 +2113,10 @@ function dibujarSolicitudes() {
         const texto = el("div", "flex-grow-1 small dato");
         const nombre = el("strong", "enlace", n.de);
         nombre.onclick = function () { irPerfil(n.de); };
+        // "A pepe le gustó tu reel." / "pepe comentó tu historia: ..."
+        if (n.tipo === "like" || n.tipo === "likeHistoria") {
+            texto.appendChild(document.createTextNode("A "));
+        }
         texto.appendChild(nombre);
         texto.appendChild(document.createTextNode(" " + textoAviso(n) + (n.texto ? "\"" + n.texto + "\"" : "") + " "));
         texto.appendChild(el("span", "text-muted text-nowrap", tiempo(n.fecha)));
@@ -2182,6 +2194,7 @@ function dibujarPerfil() {
     contadores.appendChild(crearContador(publicacionesDe(u).length, "publicaciones", null));
     contadores.appendChild(crearContador(seguidoresDe(u).length, "seguidores", visible ? function () { abrirLista(u, "seguidores"); } : null));
     contadores.appendChild(crearContador(siguiendoDe(u).length, "seguidos", visible ? function () { abrirLista(u, "seguidos"); } : null));
+    contadores.appendChild(crearContador(amigosDe(u).length, "amigos", visible ? function () { abrirLista(u, "amigos"); } : null));
     info.appendChild(contadores);
     info.appendChild(el("div", "fw-bold", est.nombre));
     info.appendChild(el("div", "text-muted", est.carrera + (est.bio !== "" ? " | " + est.bio : "")));
@@ -2624,8 +2637,8 @@ function avisarNotificacion(n) {
     sonarMensaje();
     if (navigator.vibrate) navigator.vibrate(120);
     const titulo = estudiantes[n.de].nombre + " (@" + n.de + ")";
-    const cuerpo = textoAviso(n) + (n.texto ? "\"" + n.texto + "\"" : "");
     const esLike = n.tipo === "like" || n.tipo === "likeHistoria";
+    const cuerpo = (esLike ? "A @" : "@") + n.de + " " + textoAviso(n) + (n.texto ? "\"" + n.texto + "\"" : "");
     const nombreIcono = esLike ? "heart-fill" : (n.tipo === "comentario" || n.tipo === "respuesta") ? "chat-fill" : "person-plus-fill";
     const abrir = function () {
         if (n.contenido && buscarContenido(n.contenido)) {
